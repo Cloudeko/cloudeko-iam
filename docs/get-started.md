@@ -33,7 +33,7 @@ on the project.
      <dependency>
        <groupId>dev.cloudeko</groupId>
        <artifactId>cloudeko-iam</artifactId>
-       <version>0.1.0-SNAPSHOT</version>
+       <version>0.1.0</version>
      </dependency>
    </dependencies>
    ```
