@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.0...v0.1.1) (2026-12-17)
+
+
+### Dependencies
+
+* use the 0.1.1 releases of cloudeko-aip, cloudeko-database, cloudeko-data, cloudeko-schema, cloudeko-openfga ([#19](https://github.com/Cloudeko/cloudeko-iam/issues/19)) ([a2649f9](https://github.com/Cloudeko/cloudeko-iam/commit/a2649f9d1e266d6c974fb76ee6d1b0dc08a476b1))
+
 ## 0.1.0 (2026-12-17)
 
 
