@@ -76,7 +76,7 @@ and Vert.x 5. It is the Java module `dev.cloudeko.iam`. The JAR contains cel-jav
 <dependency>
   <groupId>dev.cloudeko</groupId>
   <artifactId>cloudeko-iam</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 <!-- x-release-please-end -->
