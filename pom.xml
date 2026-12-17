@@ -45,7 +45,7 @@
     <cloudeko-data.version>0.1.0</cloudeko-data.version>
     <cloudeko-schema.version>0.1.0</cloudeko-schema.version>
     <openfga-language.version>0.2.1</openfga-language.version>
-    <nimbus-jose-jwt.version>10.10</nimbus-jose-jwt.version>
+    <nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
     <protobuf.version>4.36.2</protobuf.version>
     <cloudeko-openfga.version>0.1.0</cloudeko-openfga.version>
     <tink.version>1.24.0</tink.version>
