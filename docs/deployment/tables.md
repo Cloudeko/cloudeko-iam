@@ -1,27 +1,27 @@
 # Tables
 
-Pyrite stores what it knows in nine tables with the prefix `pyrite_`: the resources that your application made known,
+Cloudeko IAM stores what it knows in nine tables with the prefix `iam_`: the resources that your application made known,
 its own keys and accounts, the exchanges of the authentication service, and the declarations. Your application's
-resources stay in your tables, which Pyrite never reads. See [Create the tables](create-the-tables.md).
+resources stay in your tables, which Cloudeko IAM never reads. See [Create the tables](create-the-tables.md).
 
 The types below are the portable ones; each database has its own, such as `uuid` and `jsonb` on PostgreSQL. A column
 is `NOT NULL` unless its description says that it can be null.
 
-## Pyrite's tables
+## Cloudeko IAM's tables
 
 | Table                  | Holds                                                                       |
 | ---------------------- | --------------------------------------------------------------------------- |
-| `pyrite_declaration`   | Every declaration written, with its OpenFGA store and model                 |
-| `pyrite_node`          | Every known resource, with its type and its parent                          |
-| `pyrite_key`           | The resources of `pyrite.dev/Key`                                           |
-| `pyrite_key_version`   | The versions of keys                                                        |
-| `pyrite_account`       | The resources of `pyrite.dev/Account`                                       |
-| `pyrite_identifier`    | The identifiers of accounts                                                 |
-| `pyrite_factor`        | The factors of accounts                                                     |
-| `pyrite_provider_link` | The provider accounts that factors link, unique per provider                |
-| `pyrite_session`       | The sessions of accounts                                                    |
-| `pyrite_refresh_token` | The refresh tokens of sessions, the used ones too, until their session goes |
-| `pyrite_exchange`      | The exchanges of the authentication service                                 |
+| `iam_declaration`   | Every declaration written, with its OpenFGA store and model                 |
+| `iam_node`          | Every known resource, with its type and its parent                          |
+| `iam_key`           | The resources of `iam.cloudeko.dev/Key`                                           |
+| `iam_key_version`   | The versions of keys                                                        |
+| `iam_account`       | The resources of `iam.cloudeko.dev/Account`                                       |
+| `iam_identifier`    | The identifiers of accounts                                                 |
+| `iam_factor`        | The factors of accounts                                                     |
+| `iam_provider_link` | The provider accounts that factors link, unique per provider                |
+| `iam_session`       | The sessions of accounts                                                    |
+| `iam_refresh_token` | The refresh tokens of sessions, the used ones too, until their session goes |
+| `iam_exchange`      | The exchanges of the authentication service                                 |
 
 ## What the database keeps
 
@@ -41,13 +41,13 @@ The migrations give the database the rules that keep the rows consistent:
   rotations at once cannot make the same version, and a verified value of an identifier is unique per kind.
 - **Revisions and times.** The database gives each row its `uid`, its first `revision` and its `create_time`, and
   each update of a resource a new `revision` and `update_time`.
-- **The clock.** Every time that Pyrite stores or compares is the database's: the expiry of a session, an exchange or a
-  code, the next rotation of a key, and the purge time of what was removed. Several Pyrites on one database agree on
+- **The clock.** Every time that Cloudeko IAM stores or compares is the database's: the expiry of a session, an exchange or a
+  code, the next rotation of a key, and the purge time of what was removed. Several Cloudeko IAM instances on one database agree on
   every time.
 
 ## Columns of every resource table
 
-`pyrite_key`, `pyrite_key_version`, `pyrite_account`, `pyrite_identifier`, `pyrite_factor` and `pyrite_session` have
+`iam_key`, `iam_key_version`, `iam_account`, `iam_identifier`, `iam_factor` and `iam_session` have
 these columns, followed by columns of their own:
 
 | Column         | Type        | Description                                                                      |
@@ -66,18 +66,18 @@ these columns, followed by columns of their own:
 The `parent` of a version, an identifier, a factor and a session is a foreign key to its key or its account, and is
 indexed.
 
-## pyrite_declaration
+## iam_declaration
 
 | Column        | Type        | Description                                                                                                                                       |
 | ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`          | `TEXT(36)`  | The declaration's id, a UUID. The primary key                                                                                                     |
-| `declaration` | `BYTES`     | The serialized `pyrite.schema.v1.Declaration`                                                                                                     |
+| `declaration` | `BYTES`     | The serialized `cloudeko.iam.schema.v1.Declaration`                                                                                                     |
 | `store_id`    | `TEXT(26)`  | The OpenFGA store of the grants, the same for every declaration                                                                                   |
 | `model_id`    | `TEXT(26)`  | The authorization model that the declaration wrote to the store                                                                                   |
 | `create_time` | `TIMESTAMP` | When it was written. Indexed; the latest is the one that every service reads                                                                      |
 | `previous_id` | `TEXT(36)`  | The declaration that was the latest when it was written, or empty for the first. Unique, so two writes at once cannot both follow one declaration |
 
-## pyrite_node
+## iam_node
 
 | Column        | Type        | Description                                                                      |
 | ------------- | ----------- | -------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ indexed.
 `CreateObject`, `CreateKey` and `CreateAccount` add a row. `DeleteObject` and `DeleteAccount` remove it, and with it
 the row of the key or the account whose `resource` it is.
 
-## pyrite_key
+## iam_key
 
 | Column               | Type        | Description                                                                       |
 | -------------------- | ----------- | --------------------------------------------------------------------------------- |
@@ -98,12 +98,12 @@ the row of the key or the account whose `resource` it is.
 | `rotation_period`    | `BIGINT`    | How often the key rotates on its own, in seconds; `0` for never                   |
 | `next_rotation_time` | `TIMESTAMP` | When the key rotates next; null when it does not rotate on its own                |
 | `primary_version`    | `TEXT(255)` | The name of the version that encrypts and signs, such as `keyVersions/payments-2` |
-| `resource`           | `TEXT(256)` | The key's resource, such as `pyrite.dev/Key:keys/payments`. Unique                |
+| `resource`           | `TEXT(256)` | The key's resource, such as `iam.cloudeko.dev/Key:keys/payments`. Unique                |
 
 The `resource` of a key is a foreign key to its node. Its `parent` is the name of the resource that it is under, and is
 indexed.
 
-## pyrite_key_version
+## iam_key_version
 
 | Column            | Type     | Description                                                                    |
 | ----------------- | -------- | ------------------------------------------------------------------------------ |
@@ -116,16 +116,16 @@ indexed.
 
 `parent` and `number` are unique together.
 
-## pyrite_account
+## iam_account
 
 | Column     | Type        | Description                                                                |
 | ---------- | ----------- | -------------------------------------------------------------------------- |
 | `kind`     | Enum        | `HUMAN` or `SERVICE`                                                       |
-| `resource` | `TEXT(256)` | The account's resource, such as `pyrite.dev/Account:accounts/anne`. Unique |
+| `resource` | `TEXT(256)` | The account's resource, such as `iam.cloudeko.dev/Account:accounts/anne`. Unique |
 
 The `resource` of an account is a foreign key to its node.
 
-## pyrite_identifier
+## iam_identifier
 
 | Column     | Type        | Description                                                                                                                       |
 | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -135,7 +135,7 @@ The `resource` of an account is a foreign key to its node.
 | `primary`  | `BOOLEAN`   | Whether the account prefers it among its identifiers; the caller sets it                                                          |
 | `claim`    | `TEXT(340)` | `kind:value` once the identifier is verified, so no two verified identifiers hold one value; its own name while it is not. Unique |
 
-## pyrite_factor
+## iam_factor
 
 | Column          | Type        | Description                                                                                                                                |
 | --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -148,7 +148,7 @@ The `resource` of an account is a foreign key to its node.
 
 A pending factor has a `purge_time` of `exchangeLifetime` after its enrolment started.
 
-## pyrite_provider_link
+## iam_provider_link
 
 A link is not a resource. It goes with its factor, and goes at once when the factor is removed.
 
@@ -158,14 +158,14 @@ A link is not a resource. It goes with its factor, and goes at once when the fac
 | `provider`   | `TEXT(63)`  | The name of the provider in the options                                           |
 | `account_id` | `TEXT(255)` | The id of the account at the provider. Unique with `provider`                     |
 
-## pyrite_session
+## iam_session
 
 | Column             | Type        | Description                                                  |
 | ------------------ | ----------- | ------------------------------------------------------------ |
 | `expire_time`      | `TIMESTAMP` | When the session ends, `sessionLifetime` after it was issued |
 | `idle_expire_time` | `TIMESTAMP` | When the session ends unless it is refreshed before          |
 
-## pyrite_refresh_token
+## iam_refresh_token
 
 A refresh token is not a resource. Its rows go with their session, when it is purged or its account deleted.
 
@@ -177,7 +177,7 @@ A refresh token is not a resource. Its rows go with their session, when it is pu
 | `create_time` | `TIMESTAMP` | When the token was issued                                                          |
 | `use_time`    | `TIMESTAMP` | When a refresh traded the token; null while it works                               |
 
-## pyrite_exchange
+## iam_exchange
 
 An exchange is not a resource, and its table has none of the columns of a resource table.
 
@@ -206,5 +206,5 @@ An exchange is not a resource, and its table has none of the columns of a resour
 ## Related
 
 - [Create the tables](create-the-tables.md)
-- [Pyrite's types](../declarations/pyrite-types.md)
-- [Leadseal](https://github.com/zZHorizonZz/leadseal), which generates the migrations of these tables
+- [Cloudeko IAM's types](../declarations/iam-types.md)
+- [Cloudeko Schema](https://github.com/cloudeko/cloudeko-schema), which generates the migrations of these tables

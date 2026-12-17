@@ -1,12 +1,12 @@
-# Pyrite
+# Cloudeko IAM
 
-Pyrite is the identity and access layer of a Vert.x application. Your application declares its types of resources
-and their relations, keeps the resources in its own tables, and tells Pyrite when one is created and when it is gone.
-Pyrite keeps the grants in OpenFGA and answers who can do what. It also keeps accounts and their sessions, and keys
+Cloudeko IAM is the identity and access layer of a Vert.x application. Your application declares its types of resources
+and their relations, keeps the resources in its own tables, and tells Cloudeko IAM when one is created and when it is gone.
+Cloudeko IAM keeps the grants in OpenFGA and answers who can do what. It also keeps accounts and their sessions, and keys
 that encrypt and sign. It serves four gRPC services, schema, access, cryptography and authentication, on PostgreSQL,
 MariaDB, SQL Server or SQLite.
 
-To serve Pyrite and check your first permission, see [Get started](get-started.md).
+To serve Cloudeko IAM and check your first permission, see [Get started](get-started.md).
 
 ## Areas
 

@@ -5,15 +5,15 @@ first. Each code block shows the status of the call and its message. `WriteDecla
 before it writes anything, so a refused declaration leaves the latest one as it was. For every rule, see
 [Declaration reference](declaration-reference.md).
 
-## No declaration is written; write one with pyrite.schema.v1.Schema...
+## No declaration is written; write one with cloudeko.iam.schema.v1.Schema...
 
 ```text
-FAILED_PRECONDITION: No declaration is written; write one with pyrite.schema.v1.Schema.WriteDeclaration.
+FAILED_PRECONDITION: No declaration is written; write one with cloudeko.iam.schema.v1.Schema.WriteDeclaration.
 ```
 
 **Cause:** A call of the access, cryptography or authentication service before the first declaration. Every call
 reads the latest declaration, and the database has none, such as a new database or one whose
-`pyrite_declaration` table was emptied.
+`iam_declaration` table was emptied.
 
 **Fix:** Write the declaration with `WriteDeclaration` when the application starts, before other calls. See
 [Get started](../get-started.md).
@@ -53,7 +53,7 @@ INVALID_ARGUMENT: The type acme.dev/Project is created with the relation owner o
 ```
 
 **Cause:** `permissions.create` names a relation that a parent type does not have, or is empty for a type with
-parents. Pyrite checks it on the parent, so each parent type has it.
+parents. Cloudeko IAM checks it on the parent, so each parent type has it.
 
 **Fix:** Set `create` to a relation that every parent type declares, such as `admin`.
 
@@ -88,13 +88,13 @@ relation reads, such as `viewer` for `can_view`.
 ## The type ... grants ... to its creator, which has to be a grantable relation...
 
 ```text
-INVALID_ARGUMENT: The type acme.dev/Project grants can_view to its creator, which has to be a grantable relation that takes pyrite.dev/Account without a condition.
+INVALID_ARGUMENT: The type acme.dev/Project grants can_view to its creator, which has to be a grantable relation that takes iam.cloudeko.dev/Account without a condition.
 ```
 
-**Cause:** The `creator` relation is not in `grantable`, or does not take `pyrite.dev/Account` directly without a
+**Cause:** The `creator` relation is not in `grantable`, or does not take `iam.cloudeko.dev/Account` directly without a
 condition and a wildcard.
 
-**Fix:** Name a grantable relation whose `metadata` has `directly_related_user_types { type: "pyrite.dev/Account" }`,
+**Fix:** Name a grantable relation whose `metadata` has `directly_related_user_types { type: "iam.cloudeko.dev/Account" }`,
 such as `owner`, or leave `creator` empty.
 
 **Verify:** `WriteDeclaration` gives an id, and `CreateObject` grants the creator the relation.
@@ -106,7 +106,7 @@ INVALID_ARGUMENT: The relation reader of the type acme.dev/Project reads auditor
 ```
 
 **Cause:** A `tuple_to_userset` reads a relation that a type it reads from does not have: a parent type, for the
-tupleset `parent`, or a direct type of the tupleset relation. The direct type `pyrite.dev/Account` has no relations
+tupleset `parent`, or a direct type of the tupleset relation. The direct type `iam.cloudeko.dev/Account` has no relations
 when the declaration does not declare it.
 
 **Fix:** Declare the relation on each type that the rewrite reads from, or read a relation that they have.
@@ -132,7 +132,7 @@ The tupleset names the resources to read from, so it needs direct types.
 INVALID_ARGUMENT: The relation auditor of the type acme.dev/Organization reads admin from parent, but the type has no parents.
 ```
 
-**Cause:** A type without parents reads a relation through `parent`. Pyrite adds the relation `parent` only to a type
+**Cause:** A type without parents reads a relation through `parent`. Cloudeko IAM adds the relation `parent` only to a type
 with parents.
 
 **Fix:** Remove the `tuple_to_userset` through `parent`, or give the type its parents.
@@ -157,7 +157,7 @@ INVALID_ARGUMENT: The relation auditor of the type acme.dev/Project names accoun
 INVALID_ARGUMENT: The type acme.dev/Project grants auditor to the type folder, which is not declared.
 ```
 
-**Cause:** A direct type in `metadata` is not the name of a declared type, nor `pyrite.dev/Account`. A direct type
+**Cause:** A direct type in `metadata` is not the name of a declared type, nor `iam.cloudeko.dev/Account`. A direct type
 names the type by its name, such as `acme.dev/Group`, not `group`.
 
 **Fix:** Name a declared type by its name, or declare the type.
@@ -171,7 +171,7 @@ INVALID_ARGUMENT: The type acme.dev/Project grants auditor to acme.dev/Group#own
 ```
 
 **Cause:** A direct type with a relation, such as `acme.dev/Group#owner`, names a relation that the type does not
-declare. `pyrite.dev/Account` has no relations when the declaration does not declare it.
+declare. `iam.cloudeko.dev/Account` has no relations when the declaration does not declare it.
 
 **Fix:** Name a relation of that type, such as `acme.dev/Group#member`.
 
@@ -213,13 +213,13 @@ INVALID_ARGUMENT: The type acme.dev/Project has the parent type acme.dev/Folder,
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The type ... declares the relation parent, which is Pyrite's
+## The type ... declares the relation parent, which is Cloudeko IAM's
 
 ```text
-INVALID_ARGUMENT: The type acme.dev/Project declares the relation parent, which is Pyrite's: it holds the resource that a resource is under.
+INVALID_ARGUMENT: The type acme.dev/Project declares the relation parent, which is Iam's: it holds the resource that a resource is under.
 ```
 
-**Cause:** The definition declares a relation named `parent`. Pyrite adds it to every type with parents.
+**Cause:** The definition declares a relation named `parent`. Cloudeko IAM adds it to every type with parents.
 
 **Fix:** Remove the relation, and declare the parent types in `parents`.
 
@@ -275,41 +275,41 @@ INVALID_ARGUMENT: The type acme.dev/Project has metadata for auditor, which is n
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The type ... is Pyrite's; a declaration does not declare it
+## The type ... is Cloudeko IAM's; a declaration does not declare it
 
 ```text
-INVALID_ARGUMENT: The type pyrite.dev/Project is Pyrite's; a declaration does not declare it.
+INVALID_ARGUMENT: The type iam.cloudeko.dev/Project is Iam's; a declaration does not declare it.
 ```
 
-**Cause:** A type name starts with `pyrite.dev/` and is not `pyrite.dev/Key` or `pyrite.dev/Account`.
+**Cause:** A type name starts with `iam.cloudeko.dev/` and is not `iam.cloudeko.dev/Key` or `iam.cloudeko.dev/Account`.
 
 **Fix:** Name your types under a domain of your own, such as `acme.dev/Project`.
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The type ... lacks the relation ..., which Pyrite checks
+## The type ... lacks the relation ..., which Cloudeko IAM checks
 
 ```text
-INVALID_ARGUMENT: The type pyrite.dev/Key lacks the relation verifier, which Pyrite checks.
+INVALID_ARGUMENT: The type iam.cloudeko.dev/Key lacks the relation verifier, which Iam checks.
 ```
 
-**Cause:** `pyrite.dev/Key` lacks one of `admin`, `viewer`, `encrypter`, `decrypter`, `signer` and `verifier`, or
-`pyrite.dev/Account` lacks one of `owner`, `admin` and `viewer`.
+**Cause:** `iam.cloudeko.dev/Key` lacks one of `admin`, `viewer`, `encrypter`, `decrypter`, `signer` and `verifier`, or
+`iam.cloudeko.dev/Account` lacks one of `owner`, `admin` and `viewer`.
 
-**Fix:** Declare the relation. See [Pyrite's types](pyrite-types.md).
+**Fix:** Declare the relation. See [Cloudeko IAM's types](iam-types.md).
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The relation owner of pyrite.dev/Account takes pyrite.dev/Account directly
+## The relation owner of iam.cloudeko.dev/Account takes iam.cloudeko.dev/Account directly
 
 ```text
-INVALID_ARGUMENT: The relation owner of pyrite.dev/Account takes pyrite.dev/Account directly; Pyrite grants it to each account on itself.
+INVALID_ARGUMENT: The relation owner of iam.cloudeko.dev/Account takes iam.cloudeko.dev/Account directly; Iam grants it to each account on itself.
 ```
 
-**Cause:** The `owner` of `pyrite.dev/Account` does not take `pyrite.dev/Account` directly, or takes it only with a
+**Cause:** The `owner` of `iam.cloudeko.dev/Account` does not take `iam.cloudeko.dev/Account` directly, or takes it only with a
 condition or a wildcard.
 
-**Fix:** Add `directly_related_user_types { type: "pyrite.dev/Account" }` to the `metadata` of `owner`.
+**Fix:** Add `directly_related_user_types { type: "iam.cloudeko.dev/Account" }` to the `metadata` of `owner`.
 
 **Verify:** `WriteDeclaration` gives an id.
 
@@ -319,35 +319,35 @@ condition or a wildcard.
 FAILED_PRECONDITION: The declaration has keys, whose material a root key seals, but the options name no root key.
 ```
 
-**Cause:** The declaration has `pyrite.dev/Key`, and the key options of this Pyrite have no root key.
+**Cause:** The declaration has `iam.cloudeko.dev/Key`, and the key options of this Cloudeko IAM have no root key.
 
-**Fix:** Give the key options a root key with `setRoot`, and give every Pyrite on the database the same options. See
+**Fix:** Give the key options a root key with `setRoot`, and give every Cloudeko IAM on the database the same options. See
 [Serve the services](../deployment/serve-the-services.md).
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The declaration has accounts, which need the type pyrite.dev/Key...
+## The declaration has accounts, which need the type iam.cloudeko.dev/Key...
 
 ```text
-FAILED_PRECONDITION: The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication; these lack macKey, issuer.
+FAILED_PRECONDITION: The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication; these lack macKey, issuer.
 ```
 
-**Cause:** The declaration has `pyrite.dev/Account`, and the authentication options lack what the message names:
+**Cause:** The declaration has `iam.cloudeko.dev/Account`, and the authentication options lack what the message names:
 `macKey`, `encryptionKey`, `issuer`, or the `id` and `name` of `relyingPartyOptions`. A declaration without
-`pyrite.dev/Key` ends the message with `it has no keys.` instead.
+`iam.cloudeko.dev/Key` ends the message with `it has no keys.` instead.
 
-**Fix:** Declare `pyrite.dev/Key`, and set what the message names in the authentication options. See
+**Fix:** Declare `iam.cloudeko.dev/Key`, and set what the message names in the authentication options. See
 [Options](../deployment/options.md).
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The declaration drops the type ..., but Pyrite knows resources of the type
+## The declaration drops the type ..., but Cloudeko IAM knows resources of the type
 
 ```text
-FAILED_PRECONDITION: The declaration drops the type acme.dev/Project, but Pyrite knows resources of the type; forget them first, or keep the type as it is.
+FAILED_PRECONDITION: The declaration drops the type acme.dev/Project, but Iam knows resources of the type; forget them first, or keep the type as it is.
 ```
 
-**Cause:** The declaration drops a type of the latest declaration, or changes its `parents`, and Pyrite knows resources
+**Cause:** The declaration drops a type of the latest declaration, or changes its `parents`, and Cloudeko IAM knows resources
 of the type. The message starts with `drops the type` or `changes the parents`. A known resource finds its type by its
 name, and its parent among the parent types, so the change would leave it out of reach.
 
@@ -362,7 +362,7 @@ with `DeleteObject`, those under it first, and write the declaration again.
 ABORTED: Other declarations were written at the same time as this one; write it again.
 ```
 
-**Cause:** Other Pyrites on the database stored a declaration while this one wrote, at each of its three attempts.
+**Cause:** Other Cloudeko IAM instances on the database stored a declaration while this one wrote, at each of its three attempts.
 Each declaration is stored on the latest one, and the database stores no two on the same one.
 
 **Fix:** Write the declaration again. Write declarations from one place, such as when the application starts.
@@ -372,12 +372,12 @@ Each declaration is stored on the latest one, and the database stores no two on 
 ## The declaration has exchanges but no accounts
 
 ```text
-INVALID_ARGUMENT: The declaration has exchanges but no accounts; declare the type pyrite.dev/Account.
+INVALID_ARGUMENT: The declaration has exchanges but no accounts; declare the type iam.cloudeko.dev/Account.
 ```
 
-**Cause:** The declaration has `exchanges`, and no `pyrite.dev/Account`. An exchange works on accounts.
+**Cause:** The declaration has `exchanges`, and no `iam.cloudeko.dev/Account`. An exchange works on accounts.
 
-**Fix:** Declare `pyrite.dev/Account`, or remove the exchanges.
+**Fix:** Declare `iam.cloudeko.dev/Account`, or remove the exchanges.
 
 **Verify:** `WriteDeclaration` gives an id.
 
@@ -388,7 +388,7 @@ INVALID_ARGUMENT: The exchange sign-in starts from an identifier, but the declar
 ```
 
 **Cause:** The input of the exchange is `IDENTIFIER` or `SUBJECT_IDENTIFIER`, and the declaration has no
-`identifier_kinds`. Pyrite has no kinds of its own.
+`identifier_kinds`. Cloudeko IAM has no kinds of its own.
 
 **Fix:** Declare the kinds that people sign in with, such as `email`. See
 [Declaration reference](declaration-reference.md#identifierkind).
@@ -561,17 +561,17 @@ INVALID_ARGUMENT: A type has no name.
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## The declaration has no keys; declare the type pyrite.dev/Key
+## The declaration has no keys; declare the type iam.cloudeko.dev/Key
 
 ```text
-FAILED_PRECONDITION: The declaration has no keys; declare the type pyrite.dev/Key.
+FAILED_PRECONDITION: The declaration has no keys; declare the type iam.cloudeko.dev/Key.
 ```
 
-**Cause:** A call of the cryptography service, and the latest declaration has no `pyrite.dev/Key`. The authentication
-service fails with `The declaration has no accounts; declare the type pyrite.dev/Account.` without
-`pyrite.dev/Account`, and an exchange with `The declaration has no accounts, so it has no exchanges.`
+**Cause:** A call of the cryptography service, and the latest declaration has no `iam.cloudeko.dev/Key`. The authentication
+service fails with `The declaration has no accounts; declare the type iam.cloudeko.dev/Account.` without
+`iam.cloudeko.dev/Account`, and an exchange with `The declaration has no accounts, so it has no exchanges.`
 
-**Fix:** Declare the type, with the relations that its service checks. See [Pyrite's types](pyrite-types.md).
+**Fix:** Declare the type, with the relations that its service checks. See [Cloudeko IAM's types](iam-types.md).
 
 **Verify:** The call gives its result.
 

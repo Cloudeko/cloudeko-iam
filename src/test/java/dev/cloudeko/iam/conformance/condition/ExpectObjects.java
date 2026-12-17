@@ -1,0 +1,19 @@
+package dev.cloudeko.iam.conformance.condition;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.cloudeko.iam.conformance.Condition;
+import dev.cloudeko.iam.conformance.Environment;
+import dev.cloudeko.iam.conformance.Value;
+import java.util.List;
+
+/**
+ * Checks the objects of the last list, in order.
+ */
+public record ExpectObjects(List<String> objects) implements Condition {
+
+  @Override
+  public void evaluate(Environment environment) {
+    assertThat(environment.get(Value.OBJECTS)).containsExactlyElementsOf(objects);
+  }
+}

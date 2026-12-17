@@ -1,15 +1,15 @@
 # Declare a type
 
-Declare a type so that Pyrite knows a new kind of resource, such as a project, with its parents, its relations and
-the relations that Pyrite checks.
+Declare a type so that Cloudeko IAM knows a new kind of resource, such as a project, with its parents, its relations and
+the relations that Cloudeko IAM checks.
 
 ## Before you begin
 
-- Serve Pyrite and write a first declaration, as [Get started](../get-started.md) does. The examples add the type
+- Serve Cloudeko IAM and write a first declaration, as [Get started](../get-started.md) does. The examples add the type
   `acme.dev/Project` under its `acme.dev/Organization`, whose relation `admin` its creator holds.
-- Make `acme.dev/Organization:organizations/acme` known as `pyrite.dev/Account:accounts/anne`, so that Anne is its
+- Make `acme.dev/Organization:organizations/acme` known as `iam.cloudeko.dev/Account:accounts/anne`, so that Anne is its
   `admin`.
-- Keep the resources of the new type in a table of your application. Pyrite keeps only their names, types and
+- Keep the resources of the new type in a table of your application. Cloudeko IAM keeps only their names, types and
   parents.
 
 ## Declare the type
@@ -47,23 +47,23 @@ the relations that Pyrite checks.
          value { union { child { this {} } child { computed_userset { relation: "editor" } } } }
        }
        metadata {
-         relations { key: "owner" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-         relations { key: "editor" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+         relations { key: "owner" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+         relations { key: "editor" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
          relations {
            key: "viewer"
            value {
-             directly_related_user_types { type: "pyrite.dev/Account" }
-             directly_related_user_types { type: "pyrite.dev/Account" wildcard {} }
+             directly_related_user_types { type: "iam.cloudeko.dev/Account" }
+             directly_related_user_types { type: "iam.cloudeko.dev/Account" wildcard {} }
            }
          }
        }
      }
    ```
 
-   Do not declare the relation `parent`. Pyrite adds it to every type that has parents, and a `tuple_to_userset`
+   Do not declare the relation `parent`. Cloudeko IAM adds it to every type that has parents, and a `tuple_to_userset`
    through `parent` reads a relation that each parent type has.
 
-3. Name the relations that Pyrite checks, the relations that can be granted, and the relation of the creator:
+3. Name the relations that Cloudeko IAM checks, the relations that can be granted, and the relation of the creator:
 
    ```textproto
      permissions { create: "admin" grant: "owner" }
@@ -74,7 +74,7 @@ the relations that Pyrite checks.
 
    `create` is a relation of each parent type, which `CreateObject` checks on the parent. `grant` is a relation of
    this type, which the grant methods check on the resource. Each `grantable` relation takes grants, and the
-   `creator` is one of them that takes `pyrite.dev/Account` directly, without a condition or a wildcard.
+   `creator` is one of them that takes `iam.cloudeko.dev/Account` directly, without a condition or a wildcard.
 
 4. Write the whole declaration, with the types that it had and the new one:
 
@@ -89,10 +89,10 @@ the relations that Pyrite checks.
 Make a resource of the type known, and check a relation on it:
 
 ```java
-access.createObject(CreateObjectRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+access.createObject(CreateObjectRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setName("acme.dev/Project:projects/ledger")
     .setParent("acme.dev/Organization:organizations/acme").build()).await();
-boolean allowed = access.check(CheckRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+boolean allowed = access.check(CheckRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setObject("acme.dev/Project:projects/ledger")
     .setPermission("editor").build()).await().getAllowed();
 System.out.println(allowed);
@@ -130,8 +130,8 @@ A relation can take grants that hold only while a condition is true, such as unt
    relations {
      key: "editor"
      value {
-       directly_related_user_types { type: "pyrite.dev/Account" }
-       directly_related_user_types { type: "pyrite.dev/Account" condition: "not_expired" }
+       directly_related_user_types { type: "iam.cloudeko.dev/Account" }
+       directly_related_user_types { type: "iam.cloudeko.dev/Account" condition: "not_expired" }
      }
    }
    ```
@@ -139,10 +139,10 @@ A relation can take grants that hold only while a condition is true, such as unt
 3. Write the declaration, and grant with the condition and the values that the grant holds:
 
    ```java
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
        .setObject("acme.dev/Project:projects/ledger").setRelation("editor")
-       .setGrantee("pyrite.dev/Account:accounts/bob")
+       .setGrantee("iam.cloudeko.dev/Account:accounts/bob")
        .setCondition(Condition.newBuilder().setName("not_expired").setContext(Struct.newBuilder()
            .putFields("expires_at", Value.newBuilder().setStringValue("2026-06-01T00:00:00Z").build()))))
        .build()).await();
@@ -151,7 +151,7 @@ A relation can take grants that hold only while a condition is true, such as unt
 4. Give the other values in the `context` of each check, such as `current_time`:
 
    ```java
-   boolean allowed = access.check(CheckRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/bob")
+   boolean allowed = access.check(CheckRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/bob")
        .setObject("acme.dev/Project:projects/ledger")
        .setPermission("editor").setContext(Struct.newBuilder().putFields("current_time",
            Value.newBuilder().setStringValue("2026-05-01T00:00:00Z").build())).build()).await().getAllowed();

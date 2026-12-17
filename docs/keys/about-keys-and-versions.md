@@ -1,18 +1,18 @@
 # About keys and versions
 
-A key is a resource of the type `pyrite.dev/Key`, such as `keys/payments`. The cryptography service creates it, and
+A key is a resource of the type `iam.cloudeko.dev/Key`, such as `keys/payments`. The cryptography service creates it, and
 encrypts, decrypts, signs and verifies with it. A key has versions, which hold its material. One version is the
 primary: it encrypts and signs. Every enabled version decrypts and verifies what it made.
 
 ```java
-cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setKeyId("payments")
+cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setKeyId("payments")
     .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.AES256_GCM).build()).await();
-EncryptResponse first = cryptography.encrypt(EncryptRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+EncryptResponse first = cryptography.encrypt(EncryptRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setKey("keys/payments").setPlaintext(ByteString.copyFromUtf8("4111 1111 1111 1111")).build()).await();
-cryptography.rotateKey(RotateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+cryptography.rotateKey(RotateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setName("keys/payments").build())
     .await();
-EncryptResponse second = cryptography.encrypt(EncryptRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+EncryptResponse second = cryptography.encrypt(EncryptRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setKey("keys/payments").setPlaintext(ByteString.copyFromUtf8("4111 1111 1111 1111")).build()).await();
 ```
 
@@ -34,12 +34,12 @@ you create the key with `CreateKey`, and it never changes.
 
 A MAC key and a signing key sign data as it is, or sign claims as a compact JWT. Each version of a signing key has its
 public key as a JWK, which `ListKeyVersions` returns in `public_key`, so that anyone can verify its tokens without
-Pyrite. A version of a MAC key has no public key.
+Cloudeko IAM. A version of a MAC key has no public key.
 
 ## Who can use a key
 
 Each call checks a relation of its subject on the key. You declare the relations in the declaration of
-`pyrite.dev/Key`, as for any type, so you decide who holds them:
+`iam.cloudeko.dev/Key`, as for any type, so you decide who holds them:
 
 | Call                                                             | Relation                                     |
 | ---------------------------------------------------------------- | -------------------------------------------- |
@@ -51,11 +51,11 @@ Each call checks a relation of its subject on the key. You declare the relations
 | `Sign`                                                           | `signer`                                     |
 | `Verify`                                                         | `verifier`                                   |
 
-The declaration of `pyrite.dev/Key` has the relations `admin`, `viewer`, `encrypter`, `decrypter`, `signer` and
-`verifier`. Pyrite names keys `keys/<id>`, and the resource of a key in the access service is
-`pyrite.dev/Key:keys/<id>`. Keys sit under the parents that the declaration
+The declaration of `iam.cloudeko.dev/Key` has the relations `admin`, `viewer`, `encrypter`, `decrypter`, `signer` and
+`verifier`. Cloudeko IAM names keys `keys/<id>`, and the resource of a key in the access service is
+`iam.cloudeko.dev/Key:keys/<id>`. Keys sit under the parents that the declaration
 names, such as an organization. The subject that creates a key gets the type's `creator` relation on it. See
-[Pyrite's types](../declarations/pyrite-types.md).
+[Cloudeko IAM's types](../declarations/iam-types.md).
 
 ## Versions
 
@@ -72,7 +72,7 @@ two ways:
   rotate a key. `UpdateKey` changes the period, and the next rotation is then a period after the change.
 - **On request.** `RotateKey` rotates the key at once, and its next scheduled rotation is a period after it.
 
-The database decides when a rotation is due, on its own clock, so several Pyrites on one database rotate a key once.
+The database decides when a rotation is due, on its own clock, so several Cloudeko IAM instances on one database rotate a key once.
 
 A version is `ENABLED` or `DISABLED`. `UpdateKeyVersion` changes the state. A disabled version neither decrypts nor
 verifies, and enabling it again restores both. `DeleteKeyVersion` destroys a version: it deletes its row with its
@@ -91,19 +91,19 @@ token with that version, so a token of another key, or with a `kid` that the key
 
 ## The root key
 
-Pyrite stores the material of each version in the table `pyrite_key_version`, sealed by a root key. The root key is a
+Cloudeko IAM stores the material of each version in the table `iam_key_version`, sealed by a root key. The root key is a
 Tink `Aead` that you give in the key options with `setRoot`. Keep it outside the database, such as in a cloud KMS. The
 root key seals the material of a version for the name of that version, so material copied to the row of another
 version does not open.
 
-A declaration that has `pyrite.dev/Key` is refused without a root key. Pyrite keeps the material of the 256 versions
+A declaration that has `iam.cloudeko.dev/Key` is refused without a root key. Cloudeko IAM keeps the material of the 256 versions
 that it used last in memory, and asks the root key again for any other. See
-[Serve the services](../deployment/serve-the-services.md#give-pyrite-a-root-key).
+[Serve the services](../deployment/serve-the-services.md#give-cloudeko-iam-a-root-key).
 
 ## What a key is not
 
 - A key is not exported. No call returns its material, only the public key of a signing key's version.
-- A key is not tied to one service. Every Pyrite on the same database and root key uses the same keys.
+- A key is not tied to one service. Every Cloudeko IAM on the same database and root key uses the same keys.
 - A version is not destroyed by a rotation. Only `DeleteKeyVersion` destroys it.
 
 ## Related

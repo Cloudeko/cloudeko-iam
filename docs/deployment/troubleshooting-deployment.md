@@ -1,16 +1,16 @@
 # Troubleshooting deployment
 
-The errors of serving Pyrite, its options and its first declaration, the most frequent first; each block shows the
+The errors of serving Cloudeko IAM, its options and its first declaration, the most frequent first; each block shows the
 status that the call ends with and its message, or the exception that your code gets.
 
-## No declaration is written; write one with pyrite.schema.v1.Schema.WriteDeclaration
+## No declaration is written; write one with cloudeko.iam.schema.v1.Schema.WriteDeclaration
 
 ```text
-FAILED_PRECONDITION: No declaration is written; write one with pyrite.schema.v1.Schema.WriteDeclaration.
+FAILED_PRECONDITION: No declaration is written; write one with cloudeko.iam.schema.v1.Schema.WriteDeclaration.
 ```
 
 **Cause:** A call of the access, cryptography or authentication service before any declaration is in the table
-`pyrite_declaration`. Every call reads the latest declaration.
+`iam_declaration`. Every call reads the latest declaration.
 
 **Fix:** Write the declaration with `WriteDeclaration` when the application starts, before other calls. See
 [Get started](../get-started.md#5-write-the-declaration).
@@ -23,26 +23,26 @@ FAILED_PRECONDITION: No declaration is written; write one with pyrite.schema.v1.
 FAILED_PRECONDITION: The declaration has keys, whose material a root key seals, but the options name no root key.
 ```
 
-**Cause:** The declaration has `pyrite.dev/Key`, and the key options of this Pyrite have no root key.
-`WriteDeclaration` fails so, and so does every call of a Pyrite without a root key after another Pyrite on the same
+**Cause:** The declaration has `iam.cloudeko.dev/Key`, and the key options of this Cloudeko IAM have no root key.
+`WriteDeclaration` fails so, and so does every call of a Cloudeko IAM without a root key after another Cloudeko IAM on the same
 database wrote such a declaration.
 
-**Fix:** Give the key options a root key with `setRoot`, and give every Pyrite on the database the same options. See
-[Serve the services](serve-the-services.md#give-pyrite-a-root-key).
+**Fix:** Give the key options a root key with `setRoot`, and give every Cloudeko IAM on the database the same options. See
+[Serve the services](serve-the-services.md#give-cloudeko-iam-a-root-key).
 
-**Verify:** `WriteDeclaration` returns an id, and the calls of every Pyrite succeed.
+**Verify:** `WriteDeclaration` returns an id, and the calls of every Cloudeko IAM succeed.
 
-## The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication
+## The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication
 
 ```text
-FAILED_PRECONDITION: The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication; these lack macKey, issuer.
+FAILED_PRECONDITION: The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication; these lack macKey, issuer.
 ```
 
-**Cause:** `WriteDeclaration` of a declaration with `pyrite.dev/Account`, while the options of authentication lack what
+**Cause:** `WriteDeclaration` of a declaration with `iam.cloudeko.dev/Account`, while the options of authentication lack what
 the message names: `macKey`, `encryptionKey`, `accessTokenKey`, `issuer` or `relyingPartyOptions`, whose id and name are
-both needed. A declaration without `pyrite.dev/Key` fails with `...; it has no keys.` at the end.
+both needed. A declaration without `iam.cloudeko.dev/Key` fails with `...; it has no keys.` at the end.
 
-**Fix:** Declare `pyrite.dev/Key`, and set what the message names in the options of authentication. See
+**Fix:** Declare `iam.cloudeko.dev/Key`, and set what the message names in the options of authentication. See
 [Options](options.md#authenticationoptions).
 
 **Verify:** `WriteDeclaration` returns an id, and `missing()` of the options is empty.
@@ -74,7 +74,7 @@ fail with `The key keys/factors signs; it does not encrypt.`
 
 **Fix:** Name a key of `HMAC_SHA256` in `macKey`, a key of `AES256_GCM` in `encryptionKey`, and a key of `ES256`,
 `EDDSA` or `RS256` in `accessTokenKey`. The algorithm of a key
-never changes, so create a key with the right algorithm and name it in the options of every Pyrite.
+never changes, so create a key with the right algorithm and name it in the options of every Cloudeko IAM.
 
 **Verify:** An exchange that issues a session returns its tokens.
 
@@ -96,11 +96,11 @@ INVALID_ARGUMENT: The name sessions is not a key's, keys/{key}.
 INTERNAL: Internal error
 ```
 
-**Cause:** A failure that Pyrite did not expect, such as tables that the migrations did not create, a lost
+**Cause:** A failure that Cloudeko IAM did not expect, such as tables that the migrations did not create, a lost
 connection to the database, or an OpenFGA service that does not answer. The status gives no details.
 
-**Fix:** Read the log of the service, under the logger `dev.horizon.pyrite.PyriteException`, at the level `ERROR`,
-with the message `A Pyrite call failed` and the failure. Fix what the failure names, such as running the migrations.
+**Fix:** Read the log of the service, under the logger `dev.cloudeko.iam.IamException`, at the level `ERROR`,
+with the message `A Iam call failed` and the failure. Fix what the failure names, such as running the migrations.
 See [Create the tables](create-the-tables.md).
 
 **Verify:** The call succeeds.
@@ -108,15 +108,15 @@ See [Create the tables](create-the-tables.md).
 ## The root key does not open the version ...
 
 ```text
-A Pyrite call failed
+A Iam call failed
 java.lang.IllegalStateException: The root key does not open the version keyVersions/payments-1
 ```
 
-**Cause:** The log of a call that ended with `INTERNAL: Internal error`. The root key of this Pyrite is not the one
-that sealed the version, such as a new root key that a test generates at each start, or a Pyrite with another root
+**Cause:** The log of a call that ended with `INTERNAL: Internal error`. The root key of this Cloudeko IAM is not the one
+that sealed the version, such as a new root key that a test generates at each start, or a Cloudeko IAM with another root
 key on the same database.
 
-**Fix:** Give every Pyrite on the database the root key that sealed the versions. A version whose root key is lost
+**Fix:** Give every Cloudeko IAM on the database the root key that sealed the versions. A version whose root key is lost
 does not open again.
 
 **Verify:** `Encrypt` and `Decrypt` with the key succeed.
@@ -127,7 +127,7 @@ does not open again.
 java.lang.IllegalArgumentException: The session lifetime is positive.
 ```
 
-**Cause:** A setter of the options got a value that no Pyrite runs with. The other messages are
+**Cause:** A setter of the options got a value that no Cloudeko IAM runs with. The other messages are
 `The idle lifetime is positive.`, `The exchange lifetime is positive.`, `The code lifetime is positive.`,
 `An exchange takes at least one answer.`, `The clock skew is not negative.`, `The default page size is at least 1.`,
 `The largest page is at least 1.`, `A read takes at least 1 tuple.`, and `The memory is at least 1.`,
@@ -135,7 +135,7 @@ java.lang.IllegalArgumentException: The session lifetime is positive.
 
 **Fix:** Set a value within the limits of the option. See [Options](options.md).
 
-**Verify:** `Pyrite.pyrite` starts with the options.
+**Verify:** `Iam.iam` starts with the options.
 
 ## No declaration is written
 

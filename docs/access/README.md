@@ -1,7 +1,7 @@
 # Access
 
-The access service, `pyrite.access.v1.Access`, answers who can do what on the resources of your application. Your
-application keeps its resources and tells Pyrite when one is created and when one is gone. Pyrite keeps where each
+The access service, `cloudeko.iam.access.v1.Access`, answers who can do what on the resources of your application. Your
+application keeps its resources and tells Cloudeko IAM when one is created and when one is gone. Cloudeko IAM keeps where each
 sits, writes the grants on it to OpenFGA, and answers checks and lists. Every call runs as its subject.
 
 ## Features
@@ -20,9 +20,9 @@ resource, the grants on a resource, and the changes of grants. See
 [About subjects and permissions](about-subjects-and-permissions.md#lists).
 
 **Forgetting.** Forget a resource once your application deleted it for good, with every grant on it and to it, and
-purge Pyrite's own ended sessions and unfinished enrolments. See [Purge deleted resources](purge-deleted-resources.md).
+purge Cloudeko IAM's own ended sessions and unfinished enrolments. See [Purge deleted resources](purge-deleted-resources.md).
 
-A call that names a resource that Pyrite does not know fails with `NOT_FOUND`, and a call whose subject lacks the
+A call that names a resource that Cloudeko IAM does not know fails with `NOT_FOUND`, and a call whose subject lacks the
 relation that it checks fails with `PERMISSION_DENIED`. The errors of access are in
 [Troubleshooting access](troubleshooting-access.md).
 

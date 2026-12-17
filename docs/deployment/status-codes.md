@@ -1,6 +1,6 @@
 # Status codes
 
-A failed call of a Pyrite service ends with a gRPC status and a message. The message names the resource, the field or
+A failed call of a Cloudeko IAM service ends with a gRPC status and a message. The message names the resource, the field or
 the rule. The fix of each error is in the troubleshooting page of its area, such as
 [Troubleshooting keys](../keys/troubleshooting-keys.md).
 
@@ -11,16 +11,16 @@ the rule. The fix of each error is in the troubleshooting page of its area, such
 | `INVALID_ARGUMENT`    | The request breaks a rule, whatever the data                      | `The key id 'Payments' does not match [a-z]([a-z0-9-]{0,61}[a-z0-9])?.`                            |
 | `NOT_FOUND`           | The resource, record, exchange or declaration does not exist      | `The resource acme.dev/Project:projects/payroll is not known.`                                     |
 | `ALREADY_EXISTS`      | A resource has the name, or an account has the identifier         | `The resource acme.dev/Project:projects/ledger is known already.`                                  |
-| `PERMISSION_DENIED`   | The subject lacks the relation, or an answer is wrong             | `The subject pyrite.dev/Account:accounts/bob has no owner on acme.dev/Project:projects/ledger.`    |
+| `PERMISSION_DENIED`   | The subject lacks the relation, or an answer is wrong             | `The subject iam.cloudeko.dev/Account:accounts/bob has no owner on acme.dev/Project:projects/ledger.`    |
 | `FAILED_PRECONDITION` | The request is valid, but the state does not allow it             | `The resource acme.dev/Organization:organizations/acme has resources under it; forget them first.` |
 | `ABORTED`             | The resource, key, version or exchange changed since the revision | `The key keys/payments is at revision 2, not 1.`                                                   |
 | `RESOURCE_EXHAUSTED`  | An exchange took all its answers                                  | `The exchange exchanges/9f1c... took 5 answers; start another.`                                    |
 | `UNAUTHENTICATED`     | An access or refresh token does not authenticate                  | `The session has ended.`                                                                           |
-| `INTERNAL`            | A failure that Pyrite did not expect                              | `Internal error`                                                                                   |
+| `INTERNAL`            | A failure that Cloudeko IAM did not expect                              | `Internal error`                                                                                   |
 
 A status of OpenFGA passes through with its message, such as `INVALID_ARGUMENT` for a tuple that the model does not
-allow. An `INTERNAL` status gives no details; Pyrite logs the failure under the logger
-`dev.horizon.pyrite.PyriteException`, at the level `ERROR`.
+allow. An `INTERNAL` status gives no details; Cloudeko IAM logs the failure under the logger
+`dev.cloudeko.iam.IamException`, at the level `ERROR`.
 
 ## By call
 
@@ -61,8 +61,8 @@ Each call can also fail with `INVALID_ARGUMENT` and `INTERNAL`.
 
 Before the first declaration is written, `ReadDeclaration` fails with `NOT_FOUND`, and every call of the other
 services fails with `FAILED_PRECONDITION`. A call of the cryptography service fails with `FAILED_PRECONDITION` when
-the declaration has no `pyrite.dev/Key`, and a call of the authentication service when it has no
-`pyrite.dev/Account`.
+the declaration has no `iam.cloudeko.dev/Key`, and a call of the authentication service when it has no
+`iam.cloudeko.dev/Account`.
 
 ## Rejections of Verify
 
@@ -83,7 +83,7 @@ finds:
 | `EXPIRED`          | The token has no `exp`, or `exp` plus the leeway has passed                                                                  |
 | `NOT_YET_VALID`    | The token's `nbf` minus the leeway has not come                                                                              |
 
-Pyrite compares `exp` and `nbf` with the clock of its own server, not of the database. The leeway covers the
+Cloudeko IAM compares `exp` and `nbf` with the clock of its own server, not of the database. The leeway covers the
 difference from the clock of the server that signed the token.
 
 ## Related

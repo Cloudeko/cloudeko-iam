@@ -6,7 +6,7 @@ and its message.
 ## The subject ... has no ... on keys/...
 
 ```text
-PERMISSION_DENIED: The subject pyrite.dev/Account:accounts/bob has no decrypter on keys/payments.
+PERMISSION_DENIED: The subject iam.cloudeko.dev/Account:accounts/bob has no decrypter on keys/payments.
 ```
 
 **Cause:** The subject does not hold the relation that the call checks on the key: `viewer` to read it, `admin` to
@@ -14,7 +14,7 @@ change it or its versions, and `encrypter`, `decrypter`, `signer` or `verifier` 
 `create` permission on the parent, and names the parent, such as `has no admin on
 acme.dev/Organization:organizations/acme`.
 
-**Fix:** Grant the relation, or a relation that leads to it in the declaration of `pyrite.dev/Key`, such as `admin`.
+**Fix:** Grant the relation, or a relation that leads to it in the declaration of `iam.cloudeko.dev/Key`, such as `admin`.
 Check that the request names the subject that you expect.
 
 **Verify:** `Check` with the subject, the key and the relation returns `allowed: true`, and the call succeeds.
@@ -233,16 +233,16 @@ signature, or `token`.
 
 **Verify:** `Sign` returns a signature or a token.
 
-## The declaration has no keys; declare the type pyrite.dev/Key
+## The declaration has no keys; declare the type iam.cloudeko.dev/Key
 
 ```text
-FAILED_PRECONDITION: The declaration has no keys; declare the type pyrite.dev/Key.
+FAILED_PRECONDITION: The declaration has no keys; declare the type iam.cloudeko.dev/Key.
 ```
 
-**Cause:** A call of the cryptography service, while the latest declaration has no `pyrite.dev/Key`.
+**Cause:** A call of the cryptography service, while the latest declaration has no `iam.cloudeko.dev/Key`.
 
-**Fix:** Declare `pyrite.dev/Key`, give Pyrite a root key, and write the declaration again. See
-[Pyrite's types](../declarations/pyrite-types.md).
+**Fix:** Declare `iam.cloudeko.dev/Key`, give Cloudeko IAM a root key, and write the declaration again. See
+[Cloudeko IAM's types](../declarations/iam-types.md).
 
 **Verify:** `CreateKey` returns the key.
 

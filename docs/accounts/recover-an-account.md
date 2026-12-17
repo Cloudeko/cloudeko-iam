@@ -6,7 +6,7 @@ end every session of the account in case someone else holds one.
 ## Before you begin
 
 - Set up accounts and password sign-in. See [Sign in with a password](sign-in-with-a-password.md).
-- Verify the address. Pyrite sends a recovery code only to a verified address. See
+- Verify the address. Cloudeko IAM sends a recovery code only to a verified address. See
   [Verify an email address](verify-an-email-address.md).
 - Have a way to send mail from your application.
 
@@ -45,7 +45,7 @@ end every session of the account in case someone else holds one.
        .setAnswer(Any.pack(CodeAnswer.newBuilder().setCode("381204").build())).build()).await();
    ```
 
-   Its challenge now takes a `pyrite.authentication.v1.PasswordAnswer`: the new password.
+   Its challenge now takes a `cloudeko.iam.authentication.v1.PasswordAnswer`: the new password.
 
 5. Answer with the new password:
 

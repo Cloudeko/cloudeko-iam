@@ -5,7 +5,7 @@ Let people enrol a passkey of their device, and sign in with it, in a stage that
 A passkey is a WebAuthn credential that the browser makes and keeps on an authenticator, such as a phone or a security
 key. It proves possession, and inherence too when the authenticator verifies the person, such as by a fingerprint. It
 is the one factor that a phishing-resistant stage takes, because each answer holds the origin of the page, which the
-browser writes and the authenticator signs. Pyrite gives the options that the browser takes, and checks the answers
+browser writes and the authenticator signs. Cloudeko IAM gives the options that the browser takes, and checks the answers
 with webauthn4j.
 
 ## Before you begin
@@ -47,7 +47,7 @@ one in place of the password.
 
    ```java
    Exchange enrolment = authentication.startExchange(StartExchangeRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setDefinition("enrol-passkey").build()).await();
    String options = enrolment.getChallenges(0).getParameters().unpack(PasskeyOptions.class).getOptions();
    ```
@@ -93,14 +93,14 @@ one in place of the password.
 ## Sign in with a passkey
 
 1. Start the sign-in with the address, and take the request options from the challenge of
-   `pyrite.authentication.v1.PasskeyAnswer`:
+   `cloudeko.iam.authentication.v1.PasskeyAnswer`:
 
    ```java
    Exchange signIn = authentication.startExchange(StartExchangeRequest.newBuilder()
        .setDefinition("sign-in-with-passkey")
        .setIdentifier("anne@acme.dev").build()).await();
    String options = signIn.getChallengesList().stream()
-       .filter(challenge -> challenge.getMethod().equals("pyrite.authentication.v1.PasskeyAnswer"))
+       .filter(challenge -> challenge.getMethod().equals("cloudeko.iam.authentication.v1.PasskeyAnswer"))
        .findFirst().orElseThrow().getParameters().unpack(PasskeyOptions.class).getOptions();
    ```
 
@@ -128,7 +128,7 @@ one in place of the password.
    TokenSet tokens = done.getResult().getIssued(0).unpack(TokenSet.class);
    ```
 
-## What Pyrite refuses
+## What Cloudeko IAM refuses
 
 Each refusal of a credential is a wrong answer: it fails with `PERMISSION_DENIED`, and counts against the exchange.
 
@@ -142,7 +142,7 @@ Each refusal of a credential is a wrong answer: it fails with `PERMISSION_DENIED
 | A `PasskeyAnswer` whose bytes do not parse                           | `INVALID_ARGUMENT`  |
 | A `PasswordAnswer` or another answer, at a phishing-resistant stage  | `INVALID_ARGUMENT`  |
 
-The browser refuses, before Pyrite sees anything, to make a passkey on an authenticator that holds one of
+The browser refuses, before Cloudeko IAM sees anything, to make a passkey on an authenticator that holds one of
 `excludeCredentials`, and to make or use a passkey on a page whose origin is not of the relying party id.
 
 ## Verify

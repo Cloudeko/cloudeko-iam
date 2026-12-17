@@ -1,13 +1,13 @@
 # Options
 
-`PyriteOptions` holds the limits of Pyrite, the key of its page tokens, and the options of its keys and of
+`IamOptions` holds the limits of Cloudeko IAM, the key of its page tokens, and the options of its keys and of
 authentication. Each option has a setter that returns the options and a getter, and each option of a number or a
-duration has a `DEFAULT_` constant for its default; each class of options has a copy constructor. `Pyrite.pyrite` copies
-the options, so a change after it does not reach the running Pyrite. Give every Pyrite on the same database the same
+duration has a `DEFAULT_` constant for its default; each class of options has a copy constructor. `Iam.iam` copies
+the options, so a change after it does not reach the running Cloudeko IAM. Give every Cloudeko IAM on the same database the same
 options. See [Serve the services](serve-the-services.md).
 
 ```java
-PyriteOptions options = new PyriteOptions()
+IamOptions options = new IamOptions()
     .setMaxPageSize(500)
     .setKeyOptions(new KeyOptions().setRoot(root))
     .setAuthenticationOptions(new AuthenticationOptions()
@@ -19,24 +19,24 @@ PyriteOptions options = new PyriteOptions()
             .addOrigin("https://acme.dev")));
 ```
 
-A setter throws an `IllegalArgumentException` for a value that no Pyrite runs with, such as a lifetime of zero, and a
+A setter throws an `IllegalArgumentException` for a value that no Cloudeko IAM runs with, such as a lifetime of zero, and a
 `NullPointerException` for `null`.
 
-## PyriteOptions
+## IamOptions
 
 | Option                  | Default                       | Sets                                                             | Limits                             |
 | ----------------------- | ----------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
 | `defaultPageSize`       | `50`                          | The page size of a list that names none, up to `maxPageSize`     | At least 1                         |
 | `maxPageSize`           | `1000`                        | The largest page; a request for a larger one gets this size      | At least 1                         |
-| `tuplesPerRead`         | `100`                         | The most tuples that Pyrite reads from OpenFGA in one call       | At least 1                         |
-| `pageTokenKey`          | A random 256-bit AES key      | The `SecretKey` that Pyrite's database encrypts page tokens with | An AES key of 128, 192 or 256 bits |
+| `tuplesPerRead`         | `100`                         | The most tuples that Cloudeko IAM reads from OpenFGA in one call       | At least 1                         |
+| `pageTokenKey`          | A random 256-bit AES key      | The `SecretKey` that Cloudeko IAM's database encrypts page tokens with | An AES key of 128, 192 or 256 bits |
 | `keyOptions`            | `new KeyOptions()`            | The options of keys                                              | Not null                           |
 | `authenticationOptions` | `new AuthenticationOptions()` | The options of accounts, sessions and exchanges                  | Not null                           |
 
 `ListGrants` and `ListChanges` read a page of tuples from OpenFGA, so their pages have at most `tuplesPerRead` items,
 whatever the page size, and their page tokens are the continuation tokens of OpenFGA.
 
-Each `new PyriteOptions()` makes a new random `pageTokenKey`. Give every Pyrite on the same database the same key.
+Each `new IamOptions()` makes a new random `pageTokenKey`. Give every Cloudeko IAM on the same database the same key.
 
 ## KeyOptions
 
@@ -45,12 +45,12 @@ Each `new PyriteOptions()` makes a new random `pageTokenKey`. Give every Pyrite 
 | `root`      | None        | The Tink `Aead` that seals the material of key versions                              | Not null     |
 | `clockSkew` | `5 seconds` | How far the `exp` and `nbf` of a JWT may be off, when a verification names no leeway | Not negative |
 
-A declaration with `pyrite.dev/Key` needs a root key. The database is the clock of every time that Pyrite stores; the
-clock skew covers only the clocks of the servers whose JWTs Pyrite verifies.
+A declaration with `iam.cloudeko.dev/Key` needs a root key. The database is the clock of every time that Cloudeko IAM stores; the
+clock skew covers only the clocks of the servers whose JWTs Cloudeko IAM verifies.
 
 ## AuthenticationOptions
 
-A declaration with `pyrite.dev/Account` needs `macKey`, `encryptionKey`, `accessTokenKey`, `issuer`, and the id, the
+A declaration with `iam.cloudeko.dev/Account` needs `macKey`, `encryptionKey`, `accessTokenKey`, `issuer`, and the id, the
 name and at least one origin of the relying party. Writing such a declaration without them fails with
 `FAILED_PRECONDITION`, and the message names what is missing; `missing()` gives the same names.
 
@@ -70,7 +70,7 @@ name and at least one origin of the relying party. Writing such a declaration wi
 | `maxAnswers`          | `5`                         | The most wrong answers that an exchange takes                                                                             | At least 1                                                                        |
 | `argon2Options`       | `new Argon2Options()`       | The cost of password hashes                                                                                               | Not null                                                                          |
 
-The keys that `macKey`, `encryptionKey` and `accessTokenKey` name are resources of `pyrite.dev/Key`. Create them with
+The keys that `macKey`, `encryptionKey` and `accessTokenKey` name are resources of `iam.cloudeko.dev/Key`. Create them with
 `CreateKey` after the first declaration: the key of `macKey` with `HMAC_SHA256`, the key of `encryptionKey` with
 `AES256_GCM`, and the key of `accessTokenKey` with `ES256`, `EDDSA` or `RS256`, so that services verify access tokens
 with its public key.
@@ -97,7 +97,7 @@ An OpenID Connect provider needs the scope `openid`, and discovery, so that Vert
 
 ## Argon2Options
 
-Pyrite hashes passwords with Argon2id. The defaults are the second recommended option of RFC 9106.
+Cloudeko IAM hashes passwords with Argon2id. The defaults are the second recommended option of RFC 9106.
 
 | Option        | Default | Sets                       | Limits                                         |
 | ------------- | ------- | -------------------------- | ---------------------------------------------- |

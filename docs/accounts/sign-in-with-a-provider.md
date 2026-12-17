@@ -3,9 +3,9 @@
 Let people sign in, and sign up, with an account at a provider, such as Google, Microsoft, GitHub or Discord, and link
 such accounts to the accounts that they have.
 
-A provider sign-in is an OAuth 2.0 authorization-code sign-in with PKCE. Pyrite gives the authorization URL of each
-provider, your application sends the person there and takes the callback, and Pyrite trades the code for the account
-at the provider. A provider of OpenID Connect, such as Google or Microsoft, gives an ID token, which Pyrite checks
+A provider sign-in is an OAuth 2.0 authorization-code sign-in with PKCE. Cloudeko IAM gives the authorization URL of each
+provider, your application sends the person there and takes the callback, and Cloudeko IAM trades the code for the account
+at the provider. A provider of OpenID Connect, such as Google or Microsoft, gives an ID token, which Cloudeko IAM checks
 with the provider's keys and the nonce of the stage; any other provider, such as GitHub or Discord, names the account
 in its user info. A provider sign-in counts as a factor of its own, so a stage of `factors: 2` takes it with a password
 or a TOTP code.
@@ -18,9 +18,9 @@ and no provider account is linked to two accounts: the database refuses the seco
 - Set up accounts and sessions. See [Sign in with a password](sign-in-with-a-password.md).
 - Register your application at each provider, with a callback URL of your application for it, such as
   `https://acme.dev/callback/google`. Keep the client id and secret that the provider gives.
-- Add `io.vertx:vertx-auth-oauth2`, which Pyrite depends on, for the providers of Vert.x.
+- Add `io.vertx:vertx-auth-oauth2`, which Cloudeko IAM depends on, for the providers of Vert.x.
 
-## Give Pyrite the providers
+## Give Cloudeko IAM the providers
 
 1. Build each provider with Vert.x, and add it to the options of authentication with a name, its callback and its
    scopes:
@@ -97,7 +97,7 @@ providers that verify addresses as you do.
    Exchange signIn = authentication.startExchange(StartExchangeRequest.newBuilder()
        .setDefinition("sign-up-at-provider").build()).await();
    ProviderRedirects redirects = signIn.getChallengesList().stream()
-       .filter(challenge -> challenge.getMethod().equals("pyrite.authentication.v1.ProviderAnswer")).findFirst()
+       .filter(challenge -> challenge.getMethod().equals("cloudeko.iam.authentication.v1.ProviderAnswer")).findFirst()
        .orElseThrow().getParameters().unpack(ProviderRedirects.class);
    ```
 
@@ -124,7 +124,7 @@ Start `link-provider` as the account, and answer it with a provider sign-in as a
 
 ```java
 Exchange link = authentication.startExchange(StartExchangeRequest.newBuilder()
-    .setSubject("pyrite.dev/Account:accounts/anne")
+    .setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setDefinition("link-provider").build()).await();
 ```
 
@@ -136,10 +136,10 @@ List the factors of the account, and remove the one of the provider, as the acco
 
 ```java
 Factor google = authentication.listFactors(ListFactorsRequest.newBuilder()
-    .setSubject("pyrite.dev/Account:accounts/anne")
+    .setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setAccount("accounts/anne").build()).await().getFactorsList().stream()
     .filter(factor -> factor.getProvider().equals("google")).findFirst().orElseThrow();
-authentication.deleteFactor(DeleteFactorRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+authentication.deleteFactor(DeleteFactorRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setName(google.getName())
     .build()).await();
 ```

@@ -10,13 +10,13 @@ PERMISSION_DENIED: The answer is not right.
 ```
 
 **Cause:** An answer that the stage takes, but that proves nothing: a wrong password, TOTP code, recovery code or code
-of an identifier, a code that expired or that went to another exchange, or a passkey that Pyrite refuses. An exchange of
+of an identifier, a code that expired or that went to another exchange, or a passkey that Cloudeko IAM refuses. An exchange of
 an unknown or unverified identifier gives this for every answer, so that it looks the same as an exchange of a real
 account.
 
 **Fix:** Let the person try again at the same revision; the wrong answer leaves the exchange where it was. For a code,
 check that the person types the code of this exchange before it expires, and that the address is verified for a
-recovery. For a passkey, see [Add a passkey](add-a-passkey.md#what-pyrite-refuses).
+recovery. For a passkey, see [Add a passkey](add-a-passkey.md#what-cloudeko-iam-refuses).
 
 **Verify:** The right answer gives the exchange at its next revision, or done.
 
@@ -41,7 +41,7 @@ options of authentication. See [Options](../deployment/options.md).
 UNAUTHENTICATED: The access token is not valid: The token expired at 1794562500.
 ```
 
-**Cause:** `Authenticate` with a token that is not an access token of this Pyrite: one that expired, whose signature
+**Cause:** `Authenticate` with a token that is not an access token of this Cloudeko IAM: one that expired, whose signature
 or claims were changed, that another key signed, or that is not of type `at+jwt` or not of the issuer of the options.
 The text after the colon names the first check that the token fails.
 
@@ -56,7 +56,7 @@ it is. See [Sign in with a password](sign-in-with-a-password.md).
 UNAUTHENTICATED: The refresh token was used before, so its session has ended.
 ```
 
-**Cause:** `RefreshSession` with a refresh token that an earlier refresh traded. Pyrite takes that as a copied token,
+**Cause:** `RefreshSession` with a refresh token that an earlier refresh traded. Cloudeko IAM takes that as a copied token,
 and ends the session; its newest tokens stop working too. Two refreshes at once with the same token, such as from two
 tabs, end the session the same way.
 
@@ -151,7 +151,7 @@ database.
 ## The exchange ... takes no ... now
 
 ```text
-INVALID_ARGUMENT: The exchange exchanges/9f1c2a64-7d1e-4f0a-9a43-1f6c0e2b8d55 takes no type.googleapis.com/pyrite.authentication.v1.PasswordAnswer now.
+INVALID_ARGUMENT: The exchange exchanges/9f1c2a64-7d1e-4f0a-9a43-1f6c0e2b8d55 takes no type.googleapis.com/cloudeko.iam.authentication.v1.PasswordAnswer now.
 ```
 
 **Cause:** An answer of a message that no challenge of the current stage names, such as a password at a
@@ -168,23 +168,23 @@ does not count against the exchange.
 INVALID_ARGUMENT: A password has 8 to 128 characters, as NIST SP 800-63B requires.
 ```
 
-**Cause:** A new password, in an exchange that enrols one, with fewer than 8 or more than 128 characters. Pyrite counts
+**Cause:** A new password, in an exchange that enrols one, with fewer than 8 or more than 128 characters. Cloudeko IAM counts
 characters as Unicode code points.
 
 **Fix:** Ask the person for a password of 8 to 128 characters, and answer the same exchange again.
 
 **Verify:** The exchange is done, and its result names a factor of the kind `PASSWORD`.
 
-## The declaration has accounts, which need the type pyrite.dev/Key
+## The declaration has accounts, which need the type iam.cloudeko.dev/Key
 
 ```text
-FAILED_PRECONDITION: The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication; these lack macKey, issuer.
+FAILED_PRECONDITION: The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication; these lack macKey, issuer.
 ```
 
-**Cause:** `WriteDeclaration` of a declaration with `pyrite.dev/Account`, while the options of authentication lack
-what the message names, or the declaration has no `pyrite.dev/Key`, which ends the message with `it has no keys.`
+**Cause:** `WriteDeclaration` of a declaration with `iam.cloudeko.dev/Account`, while the options of authentication lack
+what the message names, or the declaration has no `iam.cloudeko.dev/Key`, which ends the message with `it has no keys.`
 
-**Fix:** Declare `pyrite.dev/Key`, and set what the message names in the options of authentication: `macKey`,
+**Fix:** Declare `iam.cloudeko.dev/Key`, and set what the message names in the options of authentication: `macKey`,
 `encryptionKey`, `issuer`, and the id and the name of the relying party. See
 [Sign in with a password](sign-in-with-a-password.md#set-up-accounts).
 
@@ -208,14 +208,14 @@ does not sign.`, or `The key keys/factors signs; it does not encrypt.`
 ## The declaration has no accounts
 
 ```text
-FAILED_PRECONDITION: The declaration has no accounts; declare the type pyrite.dev/Account.
+FAILED_PRECONDITION: The declaration has no accounts; declare the type iam.cloudeko.dev/Account.
 ```
 
-**Cause:** A call of the authentication service while the latest declaration has no `pyrite.dev/Account`.
+**Cause:** A call of the authentication service while the latest declaration has no `iam.cloudeko.dev/Account`.
 `StartExchange` and `ContinueExchange` give `The declaration has no accounts, so it has no exchanges.` with the same
 status.
 
-**Fix:** Declare `pyrite.dev/Account`, with the identifier kinds and the exchanges that you use, and write the
+**Fix:** Declare `iam.cloudeko.dev/Account`, with the identifier kinds and the exchanges that you use, and write the
 declaration.
 
 **Verify:** `CreateAccount` gives the account.
@@ -227,7 +227,7 @@ INVALID_ARGUMENT: The exchange sign-in starts from an identifier, but the declar
 ```
 
 **Cause:** `WriteDeclaration` of an exchange whose input is `IDENTIFIER` or `SUBJECT_IDENTIFIER`, in a declaration
-without `identifier_kinds`. Pyrite has no kinds of its own.
+without `identifier_kinds`. Cloudeko IAM has no kinds of its own.
 
 **Fix:** Declare the kinds that people sign in with, such as `email`. See
 [Declaration reference](../declarations/declaration-reference.md).
@@ -251,14 +251,14 @@ INVALID_ARGUMENT: The exchange verify sends a code to an identifier, but no iden
 ## The subject ... has no ... on accounts/...
 
 ```text
-PERMISSION_DENIED: The subject pyrite.dev/Account:accounts/bob has no admin on accounts/anne.
+PERMISSION_DENIED: The subject iam.cloudeko.dev/Account:accounts/bob has no admin on accounts/anne.
 ```
 
 **Cause:** A call on an account by a subject without the relation that the call checks: `viewer` for `GetAccount`,
 `ListIdentifiers` and `GetSession`, and `admin` for `AddIdentifier`, `EndSession` and `DeleteAccount`.
 
-**Fix:** Call as the account, such as `pyrite.dev/Account:accounts/anne` for `accounts/anne`, or grant the subject the
-relation. Check that `pyrite.dev/Account` builds `admin` and `viewer` from `owner`.
+**Fix:** Call as the account, such as `iam.cloudeko.dev/Account:accounts/anne` for `accounts/anne`, or grant the subject the
+relation. Check that `iam.cloudeko.dev/Account` builds `admin` and `viewer` from `owner`.
 
 **Verify:** The call gives the account, its identifiers or its session.
 
@@ -311,7 +311,7 @@ INVALID_ARGUMENT: The value anne@acme is not of the identifier kind email.
 **Cause:** `AddIdentifier` or `StartExchange` that names a kind, with a value that does not meet its `match`, or whose
 normalized value no longer does.
 
-**Fix:** Ask the person for a value of the kind. To accept any kind, leave the kind out, and Pyrite takes the first
+**Fix:** Ask the person for a value of the kind. To accept any kind, leave the kind out, and Cloudeko IAM takes the first
 kind whose `match` the value meets.
 
 **Verify:** The call gives the identifier, or the exchange.
@@ -338,7 +338,7 @@ INVALID_ARGUMENT: The exchange sign-in starts from an identifier, and the reques
 is empty or blank.
 
 **Fix:** Pass the identifier that the person typed in `identifier`. Check the form before the call, so that an empty
-field does not reach Pyrite.
+field does not reach Cloudeko IAM.
 
 **Verify:** `StartExchange` gives an exchange with challenges.
 
@@ -417,7 +417,7 @@ NOT_FOUND: The account accounts/bob does not exist.
 `ListIdentifiers`, `DeleteAccount`, or `StartExchange` of an exchange whose input is `SUBJECT` or `SUBJECT_IDENTIFIER`,
 whose subject has no account.
 
-**Fix:** Create the account first, and call with the subject of the account, such as `pyrite.dev/Account:accounts/bob`
+**Fix:** Create the account first, and call with the subject of the account, such as `iam.cloudeko.dev/Account:accounts/bob`
 for `accounts/bob`.
 
 **Verify:** The call gives the account, or the exchange.
@@ -429,10 +429,10 @@ INVALID_ARGUMENT: The subject acme.dev/Group:groups/staff is not an account.
 ```
 
 **Cause:** `StartExchange` of an exchange whose input is `SUBJECT` or `SUBJECT_IDENTIFIER`, with a subject of another
-type than `pyrite.dev/Account`. A subject that is not of the form `type:id`, such as `anne` or `accounts/anne`, fails
-with `The subject 'anne' is not a principal of the form type:id, such as pyrite.dev/Account:accounts/anne.` instead.
+type than `iam.cloudeko.dev/Account`. A subject that is not of the form `type:id`, such as `anne` or `accounts/anne`, fails
+with `The subject 'anne' is not a principal of the form type:id, such as iam.cloudeko.dev/Account:accounts/anne.` instead.
 
-**Fix:** Start the exchange as the account, such as `pyrite.dev/Account:accounts/anne`.
+**Fix:** Start the exchange as the account, such as `iam.cloudeko.dev/Account:accounts/anne`.
 
 **Verify:** `StartExchange` gives an exchange with challenges.
 
@@ -467,7 +467,7 @@ INVALID_ARGUMENT: The exchange 9f1c2a64-7d1e-4f0a-9a43-1f6c0e2b8d55 is not a nam
 NOT_FOUND: The exchange exchanges/9f1c2a64-7d1e-4f0a-9a43-1f6c0e2b8d55 does not exist.
 ```
 
-**Cause:** `ContinueExchange` of an exchange that Pyrite never started, such as one of another database, or of an
+**Cause:** `ContinueExchange` of an exchange that Cloudeko IAM never started, such as one of another database, or of an
 account that was deleted, with its exchanges.
 
 **Fix:** Start a new exchange, and answer it under the name that `StartExchange` gives.
@@ -480,7 +480,7 @@ account that was deleted, with its exchanges.
 NOT_FOUND: The session sessions/3d5e7a1c-0f42-4b8e-9c61-2a7d9e4f1b03 does not exist.
 ```
 
-**Cause:** `GetSession` or `EndSession` of a session that no exchange issued, or whose row `Pyrite.purge()` deleted.
+**Cause:** `GetSession` or `EndSession` of a session that no exchange issued, or whose row `Iam.purge()` deleted.
 
 **Fix:** Name a session that an exchange issued, as `principal.getSession()` or `session` of the `TokenSet` gives
 it. A purged session ended before the purge, so its tokens sign nobody in.
@@ -503,7 +503,7 @@ treat the call as of nobody.
 ## The answer is not a valid ...
 
 ```text
-INVALID_ARGUMENT: The answer is not a valid pyrite.authentication.v1.PasswordAnswer.
+INVALID_ARGUMENT: The answer is not a valid cloudeko.iam.authentication.v1.PasswordAnswer.
 ```
 
 **Cause:** An answer whose type URL names the message of a challenge, but whose bytes do not parse as that message.
@@ -573,11 +573,11 @@ those.
 INTERNAL: Internal error
 ```
 
-**Cause:** A failure that Pyrite does not expect, such as a lost connection to the database while it reads the account
-of a session or of an exchange. Pyrite then fails the call, and never treats the session as ended or the answer as
-wrong. An interceptor that fails an exchange with a cause that is not a `PyriteException` gives this status too.
+**Cause:** A failure that Cloudeko IAM does not expect, such as a lost connection to the database while it reads the account
+of a session or of an exchange. Cloudeko IAM then fails the call, and never treats the session as ended or the answer as
+wrong. An interceptor that fails an exchange with a cause that is not a `IamException` gives this status too.
 
-**Fix:** Read the log of the service, under the logger `dev.horizon.pyrite.PyriteException`, at the level `ERROR`.
+**Fix:** Read the log of the service, under the logger `dev.cloudeko.iam.IamException`, at the level `ERROR`.
 
 **Verify:** The call succeeds once the cause in the log is fixed.
 

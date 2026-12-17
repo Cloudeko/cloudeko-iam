@@ -8,7 +8,7 @@ to people on an organization or a project, from permissions that the declaration
 - Declare the types that roles apply to, such as `acme.dev/Organization` and `acme.dev/Project`, as
   [Declare a type](declare-a-type.md) does. The organization has the relation `admin`.
 - Keep roles in a table of your application, with what people see of them, such as the name "Stock admin". A role in
-  Pyrite is a resource of a type that you declare; Pyrite has no roles of its own.
+  Cloudeko IAM is a resource of a type that you declare; Cloudeko IAM has no roles of its own.
 
 ## Declare roles and bindings
 
@@ -28,7 +28,7 @@ to people on an organization or a project, from permissions that the declaration
        metadata {
          relations {
            key: "can_manage_stock"
-           value { directly_related_user_types { type: "pyrite.dev/Account" wildcard {} } }
+           value { directly_related_user_types { type: "iam.cloudeko.dev/Account" wildcard {} } }
          }
        }
      }
@@ -62,7 +62,7 @@ to people on an organization or a project, from permissions that the declaration
        }
        metadata {
          relations { key: "role" value { directly_related_user_types { type: "acme.dev/Role" } } }
-         relations { key: "member" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+         relations { key: "member" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
        }
      }
      permissions { create: "admin" grant: "admin" }
@@ -107,7 +107,7 @@ An admin of the organization, here Anne, does these steps at runtime, through yo
 1. Create the role in your table, with the name "Stock admin", and make it known:
 
    ```java
-   access.createObject(CreateObjectRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   access.createObject(CreateObjectRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setName("acme.dev/Role:roles/stock-admin")
        .setParent("acme.dev/Organization:organizations/acme").build()).await();
    ```
@@ -115,26 +115,26 @@ An admin of the organization, here Anne, does these steps at runtime, through yo
 2. Give the role its permissions, by granting each one to every user on the role:
 
    ```java
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
-       .setObject("acme.dev/Role:roles/stock-admin").setRelation("can_manage_stock").setGrantee("pyrite.dev/Account:*"))
+       .setObject("acme.dev/Role:roles/stock-admin").setRelation("can_manage_stock").setGrantee("iam.cloudeko.dev/Account:*"))
        .build()).await();
    ```
 
 3. Make a binding known, and give it the role and a member:
 
    ```java
-   access.createObject(CreateObjectRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   access.createObject(CreateObjectRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setName("acme.dev/Binding:bindings/stock")
        .setParent("acme.dev/Organization:organizations/acme").build()).await();
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
        .setObject("acme.dev/Binding:bindings/stock").setRelation("role").setGrantee("acme.dev/Role:roles/stock-admin"))
        .build()).await();
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
        .setObject("acme.dev/Binding:bindings/stock").setRelation("member")
-       .setGrantee("pyrite.dev/Account:accounts/bob")).build()).await();
+       .setGrantee("iam.cloudeko.dev/Account:accounts/bob")).build()).await();
    ```
 
    A grantee names a resource by its name, which is its OpenFGA object, such as `acme.dev/Role:roles/stock-admin`.
@@ -142,7 +142,7 @@ An admin of the organization, here Anne, does these steps at runtime, through yo
 4. Attach the binding where it applies, here the whole organization:
 
    ```java
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
        .setObject("acme.dev/Organization:organizations/acme").setRelation("binding")
        .setGrantee("acme.dev/Binding:bindings/stock")).build()).await();
@@ -153,7 +153,7 @@ An admin of the organization, here Anne, does these steps at runtime, through yo
 Bob checks the permission on a project of the organization:
 
 ```java
-boolean allowed = access.check(CheckRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/bob")
+boolean allowed = access.check(CheckRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/bob")
     .setObject("acme.dev/Project:projects/ledger")
     .setPermission("can_manage_stock").build()).await().getAllowed();
 System.out.println(allowed);

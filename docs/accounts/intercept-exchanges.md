@@ -1,14 +1,14 @@
 # Intercept exchanges
 
 Run your own code at the moments of an exchange, send the codes of exchanges from your application, and hear of each
-account and session that Pyrite creates and ends.
+account and session that Cloudeko IAM creates and ends.
 
 An interceptor is a handler in a chain: it passes the exchange on, or stops it. An observer is one handler that hears of
-an event after the fact. `Pyrite` takes both.
+an event after the fact. `Iam` takes both.
 
 ## Before you begin
 
-- Make Pyrite, and keep the instance that `Pyrite.pyrite` gives. See
+- Make Cloudeko IAM, and keep the instance that `Iam.iam` gives. See
   [Serve the services](../deployment/serve-the-services.md).
 
 ## Intercept the moments of an exchange
@@ -20,11 +20,11 @@ call of the client never ends.
 
 | Moment           | Add with                        | Runs                                                                               |
 | ---------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-| Exchange start   | `addExchangeStartInterceptor`   | When `StartExchange` starts an exchange, before Pyrite stores it or makes any code |
+| Exchange start   | `addExchangeStartInterceptor`   | When `StartExchange` starts an exchange, before Cloudeko IAM stores it or makes any code |
 | Stage end        | `addStageEndInterceptor`        | Once per answer that meets a stage, before the next stage or the end               |
 | Exchange end     | `addExchangeEndInterceptor`     | When the last stage is met, before the exchange does what it declares              |
 | Exchange failure | `addExchangeFailureInterceptor` | After a wrong answer, or one that the exchange refuses, before the call fails      |
-| Code             | `addCodeInterceptor`            | For each code of an exchange, after Pyrite stores the exchange                     |
+| Code             | `addCodeInterceptor`            | For each code of an exchange, after Cloudeko IAM stores the exchange                     |
 
 An exchange that is refused is one that is done, expired, at another revision, or out of answers. An answer that the
 stage does not take, or that does not parse, fails without the interceptors of failures.
@@ -32,16 +32,16 @@ stage does not take, or that does not parse, fails without the interceptors of f
 1. Add an interceptor:
 
    ```java
-   pyrite.addExchangeStartInterceptor(context -> {
+   iam.addExchangeStartInterceptor(context -> {
      if (signInsClosed()) {
-       context.fail(new PyriteException(GrpcStatus.UNAVAILABLE, "Sign-ins are closed for maintenance."));
+       context.fail(new IamException(GrpcStatus.UNAVAILABLE, "Sign-ins are closed for maintenance."));
      } else {
        context.next();
      }
    });
    ```
 
-   A `PyriteException`, given to `fail` or thrown, fails the call with its status and message. Any other cause fails
+   A `IamException`, given to `fail` or thrown, fails the call with its status and message. Any other cause fails
    the call with `INTERNAL`.
 
 2. To remove an interceptor, keep a reference, and pass it to the matching `remove` method:
@@ -51,8 +51,8 @@ stage does not take, or that does not parse, fails without the interceptors of f
      log.info("{} of {} ended for {}", context.exchange(), context.definition(), context.account().orElse("nobody"));
      context.next();
    };
-   pyrite.addExchangeEndInterceptor(audit);
-   pyrite.removeExchangeEndInterceptor(audit);
+   iam.addExchangeEndInterceptor(audit);
+   iam.removeExchangeEndInterceptor(audit);
    ```
 
 The interceptors of a moment run in the order that you add them. An interceptor of failures that calls `next()` lets
@@ -68,12 +68,12 @@ exchange before any of it, so a refused sign-in leaves no session, and the handl
 1. Add an interceptor of the end that asks your own rule:
 
    ```java
-   pyrite.addExchangeEndInterceptor(context -> approvals.allowed(context.account().orElseThrow())
+   iam.addExchangeEndInterceptor(context -> approvals.allowed(context.account().orElseThrow())
        .onComplete(allowed -> {
          if (allowed.succeeded() && allowed.result()) {
            context.next();
          } else {
-           context.fail(new PyriteException(GrpcStatus.PERMISSION_DENIED, "The account is waiting for approval."));
+           context.fail(new IamException(GrpcStatus.PERMISSION_DENIED, "The account is waiting for approval."));
          }
        }));
    ```
@@ -86,15 +86,15 @@ exchange before any of it, so a refused sign-in leaves no session, and the handl
 Without a code interceptor, the response of an exchange carries each code that it makes, and your application sends it.
 See [Verify an email address](verify-an-email-address.md).
 
-With a code interceptor, Pyrite gives each code to the interceptors, and the response carries none. Your callers then
+With a code interceptor, Cloudeko IAM gives each code to the interceptors, and the response carries none. Your callers then
 never see a code, so a caller that is not the person cannot read one out of a response.
 
 ```java
-pyrite.addCodeInterceptor(context -> {
+iam.addCodeInterceptor(context -> {
   Delivery delivery = context.delivery();
   mailer.send(delivery.getTo(), "Your code is " + delivery.getCode())
       .onSuccess(sent -> context.next())
-      .onFailure(failure -> context.fail(new PyriteException(GrpcStatus.UNAVAILABLE, "The code cannot be sent.")));
+      .onFailure(failure -> context.fail(new IamException(GrpcStatus.UNAVAILABLE, "The code cannot be sent.")));
 });
 ```
 
@@ -113,12 +113,12 @@ An observer is one handler per event. Setting one replaces the one before, and `
 | Session ended   | `sessionEndHandler`    | Each session that `EndSession`, or an exchange with `END_SESSIONS`, ends              |
 
 ```java
-pyrite.accountCreateHandler(account -> audit.record("account created", account.getName()))
+iam.accountCreateHandler(account -> audit.record("account created", account.getName()))
     .sessionIssueHandler(session -> metrics.increment("sessions"));
 ```
 
 An observer hears of an event after the fact, so it cannot stop it. A session that expires, or whose account is
-deleted, ends without its observer. A handler that throws changes nothing of what happened; Pyrite logs the throw.
+deleted, ends without its observer. A handler that throws changes nothing of what happened; Cloudeko IAM logs the throw.
 
 ## Verify
 

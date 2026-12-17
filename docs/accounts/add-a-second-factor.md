@@ -29,7 +29,7 @@ meets `factors: 2`. Two passwords do not.
 
    ```java
    Exchange enrolment = authentication.startExchange(StartExchangeRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setDefinition("enrol-totp").build()).await();
    ```
 
@@ -63,19 +63,19 @@ Start the exchange. It needs no answer, so it is done at once, and its result ho
 
 ```java
 Exchange codes = authentication.startExchange(StartExchangeRequest.newBuilder()
-    .setSubject("pyrite.dev/Account:accounts/anne")
+    .setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setDefinition("enrol-recovery-codes").build()).await();
 List<String> recovery = codes.getResult().getIssued(0).unpack(RecoveryCodes.class).getCodesList();
 ```
 
-Show the codes to the person once, and ask them to keep them. Pyrite keeps only their MACs. Each code works once, and
+Show the codes to the person once, and ask them to keep them. Cloudeko IAM keeps only their MACs. Each code works once, and
 new codes replace the old ones.
 
 ## Sign in with two factors
 
 1. Start the sign-in, and answer with the password, as for one factor. The exchange is not done: its challenges now
-   take `pyrite.authentication.v1.TotpAnswer`, `pyrite.authentication.v1.RecoveryCodeAnswer` and
-   `pyrite.authentication.v1.PasskeyAnswer`.
+   take `cloudeko.iam.authentication.v1.TotpAnswer`, `cloudeko.iam.authentication.v1.RecoveryCodeAnswer` and
+   `cloudeko.iam.authentication.v1.PasskeyAnswer`.
 
    ```java
    Exchange signIn = authentication.startExchange(StartExchangeRequest.newBuilder()

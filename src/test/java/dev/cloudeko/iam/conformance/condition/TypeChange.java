@@ -1,0 +1,47 @@
+package dev.cloudeko.iam.conformance.condition;
+
+import dev.cloudeko.iam.schema.v1.Declaration;
+import dev.cloudeko.iam.schema.v1.Type;
+
+/**
+ * A change of a type of the Acme declaration that keeps every rule, but changes what finds the resources of the type.
+ */
+public enum TypeChange {
+  /**
+   * No type acme.dev/Project.
+   */
+  PROJECT_DROP,
+  /**
+   * Organizations are under organizations, created with admin.
+   */
+  ORGANIZATION_PARENTS,
+  /**
+   * Roles are under organizations and under roles.
+   */
+  ROLE_PARENTS;
+
+  Declaration apply(Declaration acme) {
+    Declaration.Builder declaration = acme.toBuilder();
+    for (int index = 0; index < declaration.getTypesCount(); index++) {
+      Type.Builder type = declaration.getTypesBuilder(index);
+      switch (this) {
+        case PROJECT_DROP -> {
+          if (type.getName().equals("acme.dev/Project")) {
+            return declaration.removeTypes(index).build();
+          }
+        }
+        case ORGANIZATION_PARENTS -> {
+          if (type.getName().equals("acme.dev/Organization")) {
+            type.addParents("acme.dev/Organization").getPermissionsBuilder().setCreate("admin");
+          }
+        }
+        case ROLE_PARENTS -> {
+          if (type.getName().equals("acme.dev/Role")) {
+            type.addParents("acme.dev/Role");
+          }
+        }
+      }
+    }
+    return declaration.build();
+  }
+}

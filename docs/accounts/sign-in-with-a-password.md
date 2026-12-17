@@ -5,7 +5,7 @@ sign-in issues.
 
 ## Before you begin
 
-- Declare `pyrite.dev/Key`, and give Pyrite a root key. See [Serve the services](../deployment/serve-the-services.md).
+- Declare `iam.cloudeko.dev/Key`, and give Cloudeko IAM a root key. See [Serve the services](../deployment/serve-the-services.md).
 - Have a resource that keys go under, such as `acme.dev/Organization:organizations/acme`, on which the subject of the
   steps below may create keys. See [Encrypt data](../keys/encrypt-data.md).
 - The examples call the authentication service through a client of your gRPC server:
@@ -16,12 +16,12 @@ sign-in issues.
 
 ## Set up accounts
 
-1. Declare `pyrite.dev/Account`. Its relation `owner` takes a user directly, because Pyrite grants each account
+1. Declare `iam.cloudeko.dev/Account`. Its relation `owner` takes a user directly, because Cloudeko IAM grants each account
    `owner` on itself:
 
    ```textproto
    types {
-     name: "pyrite.dev/Account"
+     name: "iam.cloudeko.dev/Account"
      definition {
        relations { key: "owner" value { this {} } }
        relations {
@@ -33,9 +33,9 @@ sign-in issues.
          value { union { child { this {} } child { computed_userset { relation: "admin" } } } }
        }
        metadata {
-         relations { key: "owner" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-         relations { key: "admin" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-         relations { key: "viewer" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+         relations { key: "owner" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+         relations { key: "admin" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+         relations { key: "viewer" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
        }
      }
      permissions { grant: "admin" }
@@ -44,7 +44,7 @@ sign-in issues.
    ```
 
 2. Declare the kind of identifier that people sign in with. `match` decides what an email address looks like, and
-   `normalize` gives the value that Pyrite stores and compares:
+   `normalize` gives the value that Cloudeko IAM stores and compares:
 
    ```textproto
    identifier_kinds {
@@ -65,11 +65,11 @@ sign-in issues.
    exchanges { name: "sign-in" input: IDENTIFIER stages { factors: 1 } completes: ISSUE_SESSION }
    ```
 
-4. Give Pyrite the options of authentication: the MAC key of refresh tokens and codes, the encryption key of factor
+4. Give Cloudeko IAM the options of authentication: the MAC key of refresh tokens and codes, the encryption key of factor
    secrets, the key that signs access tokens, the issuer, and the WebAuthn relying party:
 
    ```java
-   PyriteOptions options = new PyriteOptions().setKeyOptions(new KeyOptions().setRoot(root))
+   IamOptions options = new IamOptions().setKeyOptions(new KeyOptions().setRoot(root))
        .setAuthenticationOptions(new AuthenticationOptions().setMacKey("keys/sessions")
            .setEncryptionKey("keys/factors").setAccessTokenKey("keys/access").setIssuer("Acme")
            .setRelyingPartyOptions(new RelyingPartyOptions().setId("acme.dev").setName("Acme")
@@ -79,23 +79,23 @@ sign-in issues.
    `WriteDeclaration` refuses a declaration with accounts while one of the three keys, the issuer, or the id, the name
    or an origin of the relying party is not set. See [Options](../deployment/options.md).
 
-5. Make Pyrite with these options, and add its services to your server:
+5. Make Cloudeko IAM with these options, and add its services to your server:
 
    ```java
-   Pyrite.pyrite(vertx, pool, driver, openFga, options).bind(server);
+   Iam.iam(vertx, pool, driver, openFga, options).bind(server);
    ```
 
 6. Write the declaration, then create the three keys that the options name:
 
    ```java
    CryptographyGrpcClient cryptography = CryptographyGrpcClient.create(client);
-   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKeyId("sessions")
        .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.HMAC_SHA256).build()).await();
-   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKeyId("factors")
        .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.AES256_GCM).build()).await();
-   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKeyId("access")
        .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.ES256).build()).await();
    ```
@@ -104,10 +104,10 @@ sign-in issues.
 
 ## Create an account
 
-1. Create the account. Its id is the id of its principal, so `accounts/anne` is `pyrite.dev/Account:accounts/anne`:
+1. Create the account. Its id is the id of its principal, so `accounts/anne` is `iam.cloudeko.dev/Account:accounts/anne`:
 
    ```java
-   authentication.createAccount(CreateAccountRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   authentication.createAccount(CreateAccountRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setAccountId("anne")
        .setKind(Account.Kind.HUMAN).build()).await();
    ```
@@ -118,11 +118,11 @@ sign-in issues.
 2. Add the email address to the account. The subject needs `admin` on the account, which Anne has as its `owner`:
 
    ```java
-   authentication.addIdentifier(AddIdentifierRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   authentication.addIdentifier(AddIdentifierRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setAccount("accounts/anne").setKind("email").setValue("Anne@Acme.dev").setPrimary(true).build()).await();
    ```
 
-   Pyrite stores the address as the kind's `normalize` gives it, `anne@acme.dev`, unverified. Another account may add
+   Cloudeko IAM stores the address as the kind's `normalize` gives it, `anne@acme.dev`, unverified. Another account may add
    the same address; only verifying it makes it one account's, and a sign-in with it reaches the account that verified
    it, or else the one that added it first. An address that this account has already fails with `ALREADY_EXISTS`, and a
    value that is not an email address fails with `INVALID_ARGUMENT`.
@@ -133,7 +133,7 @@ sign-in issues.
 
    ```java
    Exchange enrolment = authentication.startExchange(StartExchangeRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setDefinition("enrol-password").build()).await();
    ```
 
@@ -159,7 +159,7 @@ sign-in issues.
        .setIdentifier("anne@acme.dev").build()).await();
    ```
 
-   The request names no kind, so Pyrite takes the first declared kind whose `match` the address meets. To take one
+   The request names no kind, so Cloudeko IAM takes the first declared kind whose `match` the address meets. To take one
    kind only, name it with `setIdentifierKind("email")`; a value of another kind then fails with `INVALID_ARGUMENT`.
 
 2. Answer with the password:
@@ -180,7 +180,7 @@ sign-in issues.
    TokenSet tokens = done.getResult().getIssued(0).unpack(TokenSet.class);
    ```
 
-   Pyrite gives the tokens once, and keeps only a MAC of the secret of the refresh token.
+   Cloudeko IAM gives the tokens once, and keeps only a MAC of the secret of the refresh token.
 
 ## Authenticate a call
 
@@ -192,7 +192,7 @@ Principal principal = authentication.authenticate(AuthenticateRequest.newBuilder
 System.out.println(principal.getSubject());
 ```
 
-A service that should not call Pyrite on each request verifies the access token on its own instead, as a JWT of type
+A service that should not call Cloudeko IAM on each request verifies the access token on its own instead, as a JWT of type
 `at+jwt` with the public key of `keys/access`, the issuer of the options, and its `exp`. Its `sub` is the subject.
 
 ## Refresh the tokens
@@ -213,7 +213,7 @@ session. Each refresh also extends the idle lifetime of the session.
 subject of the account:
 
 ```text
-pyrite.dev/Account:accounts/anne
+iam.cloudeko.dev/Account:accounts/anne
 ```
 
 `principal.getSession()` is the session that the sign-in issued, and `principal.getExpireTime()` its expiry, 30 days

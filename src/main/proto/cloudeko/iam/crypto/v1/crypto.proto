@@ -1,0 +1,359 @@
+syntax = "proto3";
+
+package cloudeko.iam.crypto.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "CryptoProto";
+option java_package = "dev.cloudeko.iam.crypto.v1";
+
+// Keys, the resources iam.cloudeko.dev/Key, and their operations. A key's purpose decides what it does: an encryption key
+// encrypts and decrypts, a MAC key and a signing key sign and verify. Every call runs as its subject, which needs the
+// relation of the operation on the key: encrypter, decrypter, signer or verifier to use it, viewer to read it, and
+// admin to change it.
+service Cryptography {
+  // Creates a key with its first version. The subject needs the create permission of iam.cloudeko.dev/Key on the parent,
+  // and gets the relation that the type grants its creator.
+  rpc CreateKey(CreateKeyRequest) returns (Key);
+
+  // Gives a key.
+  rpc GetKey(GetKeyRequest) returns (Key);
+
+  // Changes how often a key rotates.
+  rpc UpdateKey(UpdateKeyRequest) returns (Key);
+
+  // Makes a new version of a key and makes it the primary one, which encrypts and signs from then on.
+  rpc RotateKey(RotateKeyRequest) returns (Key);
+
+  // Lists the versions of a key, with the public key of each version of a signing key.
+  rpc ListKeyVersions(ListKeyVersionsRequest) returns (ListKeyVersionsResponse);
+
+  // Enables or disables a version. A disabled version neither decrypts nor verifies. The primary version cannot be
+  // disabled; rotate the key first.
+  rpc UpdateKeyVersion(UpdateKeyVersionRequest) returns (KeyVersion);
+
+  // Destroys a version. Nothing that it encrypted can be decrypted again. The primary version cannot be destroyed;
+  // rotate the key first.
+  rpc DeleteKeyVersion(DeleteKeyVersionRequest) returns (google.protobuf.Empty);
+
+  // Encrypts with the key's primary version, under associated data that decrypting has to name again.
+  rpc Encrypt(EncryptRequest) returns (EncryptResponse);
+
+  // Decrypts with the version that encrypted, if it is enabled and not deleted.
+  rpc Decrypt(DecryptRequest) returns (DecryptResponse);
+
+  // Signs data, or claims as a compact JWT, with the key's primary version: an HMAC for a MAC key, a signature for a
+  // signing key.
+  rpc Sign(SignRequest) returns (SignResponse);
+
+  // Verifies a signature, or a JWT and its claims. A signature that does not verify is a rejection, not an error.
+  rpc Verify(VerifyRequest) returns (VerifyResponse);
+}
+
+message EncryptRequest {
+  string subject = 1;
+
+  // The key's name, such as keys/payments.
+  string key = 2;
+
+  bytes plaintext = 3;
+
+  bytes associated_data = 4;
+
+  // The values that the conditions of grants read, such as current_time.
+  google.protobuf.Struct context = 5;
+}
+
+message EncryptResponse {
+  bytes ciphertext = 1;
+
+  // The name of the version that encrypted.
+  string key_version = 2;
+}
+
+message DecryptRequest {
+  string subject = 1;
+
+  string key = 2;
+
+  bytes ciphertext = 3;
+
+  bytes associated_data = 4;
+
+  // The values that the conditions of grants read, such as current_time.
+  google.protobuf.Struct context = 5;
+}
+
+message DecryptResponse {
+  bytes plaintext = 1;
+
+  string key_version = 2;
+}
+
+message SignRequest {
+  string subject = 1;
+
+  string key = 2;
+
+  oneof payload {
+    // Data to sign as it is.
+    bytes data = 3;
+
+    // Claims to sign as a JWT.
+    google.protobuf.Struct claims = 4;
+  }
+
+  // The typ of the JWT, such as at+jwt; JWT when empty.
+  string type = 5;
+
+  // The values that the conditions of grants read, such as current_time.
+  google.protobuf.Struct context = 6;
+}
+
+message SignResponse {
+  oneof result {
+    bytes signature = 1;
+
+    string token = 2;
+  }
+
+  string key_version = 3;
+}
+
+message VerifyRequest {
+  string subject = 1;
+
+  string key = 2;
+
+  oneof payload {
+    Detached detached = 3;
+
+    string token = 4;
+  }
+
+  // What a JWT has to be.
+  Expected expected = 5;
+
+  // The values that the conditions of grants read, such as current_time.
+  google.protobuf.Struct context = 6;
+}
+
+// Data and its signature.
+message Detached {
+  bytes data = 1;
+
+  bytes signature = 2;
+
+  // The version that signed, if known; every enabled version is tried when empty.
+  string key_version = 3;
+}
+
+message Expected {
+  // The typ of the JWT.
+  string type = 1;
+
+  // The iss, if it is checked.
+  string issuer = 2;
+
+  // An aud, if it is checked.
+  string audience = 3;
+
+  // How far exp and nbf may be off.
+  google.protobuf.Duration leeway = 4;
+}
+
+message VerifyResponse {
+  oneof result {
+    Verified verified = 1;
+
+    Rejected rejected = 2;
+  }
+}
+
+message Verified {
+  // The claims of a JWT; empty for a signature.
+  google.protobuf.Struct claims = 1;
+
+  string key_version = 2;
+}
+
+message Rejected {
+  Reason reason = 1;
+
+  string message = 2;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    MALFORMED = 1;
+    ALGORITHM = 2;
+    TYPE = 3;
+    UNKNOWN_VERSION = 4;
+    DISABLED_VERSION = 5;
+    SIGNATURE = 6;
+    ISSUER = 7;
+    AUDIENCE = 8;
+    EXPIRED = 9;
+    NOT_YET_VALID = 10;
+  }
+}
+
+message Key {
+  // The name, such as keys/payments. The key's resource in cloudeko.iam.access.v1.Access is the name under the type, such
+  // as iam.cloudeko.dev/Key:keys/payments.
+  string name = 1;
+
+  // The resource it is under, such as acme.dev/Organization:organizations/acme; empty for a key at the top.
+  string parent = 2;
+
+  Purpose purpose = 3;
+
+  Algorithm algorithm = 4;
+
+  // How often the key rotates on its own; zero for never.
+  google.protobuf.Duration rotation_period = 5;
+
+  // When the key rotates next; unset when it does not rotate on its own.
+  google.protobuf.Timestamp next_rotation_time = 6;
+
+  // The name of the version that encrypts and signs, such as keyVersions/payments-2.
+  string primary_version = 7;
+
+  // The revision that an update names.
+  int64 revision = 8;
+
+  google.protobuf.Timestamp create_time = 9;
+
+  google.protobuf.Timestamp update_time = 10;
+
+  enum Purpose {
+    PURPOSE_UNSPECIFIED = 0;
+    ENCRYPTION = 1;
+    MAC = 2;
+    SIGNING = 3;
+  }
+}
+
+// The algorithm of a key, which decides its purpose: AES256_GCM encrypts, HMAC_SHA256 is a MAC, and RS256, ES256 and
+// EDDSA sign.
+enum Algorithm {
+  ALGORITHM_UNSPECIFIED = 0;
+  AES256_GCM = 1;
+  HMAC_SHA256 = 2;
+  RS256 = 3;
+  ES256 = 4;
+  EDDSA = 5;
+}
+
+message KeyVersion {
+  // The name, such as keyVersions/payments-2.
+  string name = 1;
+
+  int64 number = 2;
+
+  State state = 3;
+
+  Algorithm algorithm = 4;
+
+  // The public key as a JWK, for a version of a signing key.
+  google.protobuf.Struct public_key = 5;
+
+  // The revision that an update names.
+  int64 revision = 6;
+
+  google.protobuf.Timestamp create_time = 7;
+
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    ENABLED = 1;
+    DISABLED = 2;
+  }
+}
+
+message CreateKeyRequest {
+  string subject = 1;
+
+  // The key's id, the last segment of its name.
+  string key_id = 2;
+
+  // The resource it is under, such as acme.dev/Organization:organizations/acme; empty for a key at the top.
+  string parent = 3;
+
+  Algorithm algorithm = 4;
+
+  // How often the key rotates on its own; unset or zero for never.
+  google.protobuf.Duration rotation_period = 5;
+
+  // The values that the conditions of grants read, such as current_time.
+  google.protobuf.Struct context = 6;
+}
+
+message GetKeyRequest {
+  string subject = 1;
+
+  string name = 2;
+
+  google.protobuf.Struct context = 3;
+}
+
+message UpdateKeyRequest {
+  string subject = 1;
+
+  string name = 2;
+
+  // The new rotation period; zero for never.
+  google.protobuf.Duration rotation_period = 3;
+
+  // The key's revision that the update changes.
+  int64 revision = 4;
+
+  google.protobuf.Struct context = 5;
+}
+
+message RotateKeyRequest {
+  string subject = 1;
+
+  string name = 2;
+
+  google.protobuf.Struct context = 3;
+}
+
+message ListKeyVersionsRequest {
+  string subject = 1;
+
+  // The key's name.
+  string key = 2;
+
+  google.protobuf.Struct context = 3;
+}
+
+message ListKeyVersionsResponse {
+  // The versions, oldest first.
+  repeated KeyVersion versions = 1;
+}
+
+message UpdateKeyVersionRequest {
+  string subject = 1;
+
+  // The version's name.
+  string name = 2;
+
+  KeyVersion.State state = 3;
+
+  // The version's revision that the update changes.
+  int64 revision = 4;
+
+  google.protobuf.Struct context = 5;
+}
+
+message DeleteKeyVersionRequest {
+  string subject = 1;
+
+  // The version's name.
+  string name = 2;
+
+  google.protobuf.Struct context = 3;
+}

@@ -5,9 +5,9 @@ Prove that a person receives mail at an address of their account, and mark the a
 ## Before you begin
 
 - Set up accounts, and give the account an email address. See [Sign in with a password](sign-in-with-a-password.md).
-- Declare the identifier kind `email` with `receives_codes: true`. Pyrite sends no code to an identifier of a kind
+- Declare the identifier kind `email` with `receives_codes: true`. Cloudeko IAM sends no code to an identifier of a kind
   without it. See [Declaration reference](../declarations/declaration-reference.md).
-- Have a way to send mail from your application. Pyrite makes the code, and your application sends it.
+- Have a way to send mail from your application. Cloudeko IAM makes the code, and your application sends it.
 
 ## Verify the address
 
@@ -21,7 +21,7 @@ Prove that a person receives mail at an address of their account, and mark the a
 
    ```java
    Exchange exchange = authentication.startExchange(StartExchangeRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setDefinition("verify").setIdentifierKind("email").setIdentifier("anne@acme.dev").build()).await();
    ```
 
@@ -34,7 +34,7 @@ Prove that a person receives mail at an address of their account, and mark the a
    mailer.send(delivery.getTo(), "Your code is " + delivery.getCode());
    ```
 
-   The code has six digits. It expires at `delivery.getExpireTime()`, `codeLifetime` after Pyrite made it, 10
+   The code has six digits. It expires at `delivery.getExpireTime()`, `codeLifetime` after Cloudeko IAM made it, 10
    minutes by default. `delivery.getIdentifier()` names the identifier, such as `identifiers/0b0d...`.
 
    To send codes from a code interceptor instead, so that no response carries one, see

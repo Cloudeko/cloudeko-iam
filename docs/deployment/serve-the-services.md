@@ -1,16 +1,16 @@
 # Serve the services
 
-Serve Pyrite's four gRPC services, schema, access, cryptography and authentication, to the callers of your
+Serve Cloudeko IAM's four gRPC services, schema, access, cryptography and authentication, to the callers of your
 application, over the Vert.x event bus or over the network.
 
 ## Before you begin
 
 - Create the tables. See [Create the tables](create-the-tables.md).
-- Create a Vert.x pool of your database, and the Cinder driver that matches it, such as `new PostgresDriver()`.
-- Have a client of OpenFGA's gRPC API, `OpenFGAServiceGrpcClient`: Spectrum's service on the same database, or an
+- Create a Vert.x pool of your database, and the Cloudeko Data driver that matches it, such as `new PostgresDriver()`.
+- Have a client of OpenFGA's gRPC API, `OpenFGAServiceGrpcClient`: Cloudeko OpenFGA's service on the same database, or an
   OpenFGA server. See [Keep the grants in an OpenFGA server](#keep-the-grants-in-an-openfga-server).
 
-`Pyrite.pyrite` makes the four services on one database, and `bind` adds them to a server: an
+`Iam.iam` makes the four services on one database, and `bind` adds them to a server: an
 `EventBusGrpcServer` serves callers in the same Vert.x instance or cluster, and a `GrpcServer` serves callers over
 the network.
 
@@ -21,21 +21,21 @@ the network.
 2. Create the options. See [Options](options.md):
 
    ```java
-   PyriteOptions options = new PyriteOptions();
+   IamOptions options = new IamOptions();
    ```
 
    Keys need a root key in the options, and accounts need the options of authentication. See
-   [Give Pyrite a root key](#give-pyrite-a-root-key) and
+   [Give Cloudeko IAM a root key](#give-cloudeko-iam-a-root-key) and
    [Sign in with a password](../accounts/sign-in-with-a-password.md).
 
-3. Start Pyrite, and add its services to an event bus server:
+3. Start Cloudeko IAM, and add its services to an event bus server:
 
    ```java
    EventBusGrpcServer server = EventBusGrpcServer.server(vertx).await();
-   Pyrite pyrite = Pyrite.pyrite(vertx, pool, driver, openFga, options).bind(server);
+   Iam iam = Iam.iam(vertx, pool, driver, openFga, options).bind(server);
    ```
 
-   Pyrite copies the options, so a change to `options` after this line does not reach it.
+   Cloudeko IAM copies the options, so a change to `options` after this line does not reach it.
 
 4. Call the services from any verticle of the Vert.x instance, or of the cluster:
 
@@ -46,14 +46,14 @@ the network.
 
 ## Serve the services over gRPC
 
-Pyrite trusts the `subject` of each request. Serve it over the network only to callers that you control, such as your
+Cloudeko IAM trusts the `subject` of each request. Serve it over the network only to callers that you control, such as your
 gateway, on a network that others cannot reach.
 
 1. Add the services to a gRPC server, and listen on a port:
 
    ```java
    GrpcServer grpc = GrpcServer.server(vertx, new GrpcServerOptions().setMaxMessageSize(16 << 20));
-   Pyrite.pyrite(vertx, pool, driver, openFga, options).bind(grpc);
+   Iam.iam(vertx, pool, driver, openFga, options).bind(grpc);
    vertx.createHttpServer().requestHandler(grpc).listen(9090).await();
    ```
 
@@ -64,15 +64,15 @@ gateway, on a network that others cannot reach.
 
    ```java
    AccessGrpcClient access = AccessGrpcClient.create(GrpcClient.client(vertx),
-       SocketAddress.inetSocketAddress(9090, "pyrite.internal"));
+       SocketAddress.inetSocketAddress(9090, "iam.internal"));
    ```
 
-To serve only some services, add them one by one in place of `bind`: `pyrite.access()`, `pyrite.authentication()`,
-`pyrite.cryptography()` and `pyrite.schema()` each give one, for `server.addService(...)`.
+To serve only some services, add them one by one in place of `bind`: `cloudeko.iam.access()`, `cloudeko.iam.authentication()`,
+`iam.cryptography()` and `cloudeko.iam.schema()` each give one, for `server.addService(...)`.
 
 ## Keep the grants in an OpenFGA server
 
-Pyrite needs only a client of OpenFGA's gRPC API. With Spectrum, add its service to the same server, on the same pool:
+Cloudeko IAM needs only a client of OpenFGA's gRPC API. With Cloudeko OpenFGA, add its service to the same server, on the same pool:
 
 ```java
 server.addService(OpenFgaService.create(vertx, pool, driver));
@@ -86,21 +86,21 @@ OpenFGAServiceGrpcClient openFga = OpenFGAServiceGrpcClient.create(GrpcClient.cl
     SocketAddress.inetSocketAddress(8081, "openfga.internal"));
 ```
 
-Pyrite creates the store `pyrite` at its first declaration, and writes the authorization model of each declaration
+Cloudeko IAM creates the store `cloudeko-iam` at its first declaration, and writes the authorization model of each declaration
 there.
 
-## Give Pyrite a root key
+## Give Cloudeko IAM a root key
 
-A declaration with `pyrite.dev/Key` needs a root key, which seals the material of every key version. The root key is
+A declaration with `iam.cloudeko.dev/Key` needs a root key, which seals the material of every key version. The root key is
 a Tink `Aead`. Keep it in a KMS, such as Google Cloud KMS with `com.google.crypto.tink:tink-gcpkms`:
 
 ```java
 Aead root = new GcpKmsClient().withDefaultCredentials()
-    .getAead("gcp-kms://projects/acme/locations/global/keyRings/pyrite/cryptoKeys/root");
-PyriteOptions options = new PyriteOptions().setKeyOptions(new KeyOptions().setRoot(root));
+    .getAead("gcp-kms://projects/acme/locations/global/keyRings/iam/cryptoKeys/root");
+IamOptions options = new IamOptions().setKeyOptions(new KeyOptions().setRoot(root));
 ```
 
-Give every Pyrite on the database the same root key. A version that one root key sealed does not open with another,
+Give every Cloudeko IAM on the database the same root key. A version that one root key sealed does not open with another,
 and a root key that is lost loses every key.
 
 ## Verify

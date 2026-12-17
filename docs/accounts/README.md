@@ -1,8 +1,8 @@
 # Accounts
 
-An account is a person or a service, the resource `pyrite.dev/Account`, with its identifiers, factors and sessions under
+An account is a person or a service, the resource `iam.cloudeko.dev/Account`, with its identifiers, factors and sessions under
 it. The authentication service creates accounts, proves through the exchanges of your declaration that a caller holds
-one, and issues the sessions that authenticate later calls. Pyrite makes the codes and checks the answers; your
+one, and issues the sessions that authenticate later calls. Cloudeko IAM makes the codes and checks the answers; your
 application renders the challenges and sends the codes. See [About accounts and
 exchanges](about-accounts-and-exchanges.md).
 

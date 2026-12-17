@@ -1,6 +1,6 @@
 # Keys
 
-A key is a resource of the type `pyrite.dev/Key`, which the cryptography service, `pyrite.crypto.v1.Cryptography`,
+A key is a resource of the type `iam.cloudeko.dev/Key`, which the cryptography service, `cloudeko.iam.crypto.v1.Cryptography`,
 creates and uses. Your application encrypts, decrypts, signs and verifies with a key by its name, such as
 `keys/payments`, and never holds its material. Each call checks a relation of its subject on the key.
 
@@ -20,12 +20,12 @@ See [Sign and verify tokens](sign-and-verify-tokens.md).
 disable or destroy them. See [Rotate a key](rotate-a-key.md).
 
 **A root key.** A Tink `Aead` outside the database seals the material of every version. See
-[Serve the services](../deployment/serve-the-services.md#give-pyrite-a-root-key).
+[Serve the services](../deployment/serve-the-services.md#give-cloudeko-iam-a-root-key).
 
 The errors of keys are in [Troubleshooting keys](troubleshooting-keys.md).
 
 ## Related
 
-- [Pyrite's types](../declarations/pyrite-types.md)
+- [Cloudeko IAM's types](../declarations/iam-types.md)
 - [Accounts](../accounts/README.md), whose refresh tokens, access tokens and factor secrets use three keys
 - [Status codes](../deployment/status-codes.md)

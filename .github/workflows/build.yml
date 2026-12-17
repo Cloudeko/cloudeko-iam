@@ -37,7 +37,7 @@ jobs:
       - name: Verify
         run: >-
           mvn --batch-mode --settings .github/maven-settings.xml --no-transfer-progress verify
-          -Dpyrite.test.database=${{ matrix.database }}
+          -Dcloudeko.iam.test.database=${{ matrix.database }}
         env:
           MAVEN_USERNAME: ${{ github.actor }}
           MAVEN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -61,7 +61,7 @@ jobs:
         if: success()
         with:
           name: jars
-          path: '**/target/pyrite*.jar'
+          path: '**/target/cloudeko-iam*.jar'
           if-no-files-found: error
 
   publish-snapshot:

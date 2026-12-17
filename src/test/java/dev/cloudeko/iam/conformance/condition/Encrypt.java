@@ -1,0 +1,35 @@
+package dev.cloudeko.iam.conformance.condition;
+
+import static dev.cloudeko.iam.database.RunningDatabase.TIMEOUT;
+
+import com.google.protobuf.ByteString;
+import dev.cloudeko.iam.conformance.Condition;
+import dev.cloudeko.iam.conformance.Environment;
+import dev.cloudeko.iam.conformance.Value;
+import dev.cloudeko.iam.crypto.v1.EncryptRequest;
+import dev.cloudeko.iam.crypto.v1.EncryptResponse;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Encrypts a text with a key and associated data, as a subject, and leaves the response and its ciphertext.
+ */
+public record Encrypt(String subject, String key, String plaintext, String associatedData) implements Condition {
+
+  /**
+   * Encrypts with a key, as a subject.
+   */
+  public static EncryptResponse call(Environment environment, String subject, String key, byte[] plaintext,
+      String associatedData) throws Exception {
+    return environment.iam().cryptography.encrypt(EncryptRequest.newBuilder().setSubject(subject).setKey(key)
+        .setPlaintext(ByteString.copyFrom(plaintext)).setAssociatedData(ByteString.copyFromUtf8(associatedData))
+        .build()).await(TIMEOUT);
+  }
+
+  @Override
+  public void evaluate(Environment environment) throws Exception {
+    EncryptResponse response = call(environment, subject, key, plaintext.getBytes(StandardCharsets.UTF_8),
+        associatedData);
+    environment.put(Value.ENCRYPTION, response);
+    environment.put(Value.CIPHERTEXT, response.getCiphertext());
+  }
+}

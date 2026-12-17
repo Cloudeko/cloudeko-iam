@@ -1,6 +1,6 @@
 # Declaration reference
 
-A `pyrite.schema.v1.Declaration` declares the types, conditions, identifier kinds and exchanges of your application.
+A `cloudeko.iam.schema.v1.Declaration` declares the types, conditions, identifier kinds and exchanges of your application.
 `WriteDeclaration` checks it against the rules on this page and fails with `INVALID_ARGUMENT` at the first rule that it
 breaks, with the message in the rule's row. In the messages, `<type>` is the name of the type, such as
 `acme.dev/Project`. To write a declaration, see [Declare a type](declare-a-type.md).
@@ -16,7 +16,7 @@ breaks, with the message in the rule's row. In the messages, `<type>` is the nam
 Neither method takes a subject.
 
 Each declaration is stored on the one that was the latest when it was written, and the first one creates the store of
-grants that every later one uses. Of two Pyrites that write a declaration at once, the second one to store it writes it
+grants that every later one uses. Of two Cloudeko IAM instances that write a declaration at once, the second one to store it writes it
 again on the other's. `WriteDeclaration` fails with `ABORTED` when other declarations are stored at the same time at
 each of its three attempts.
 
@@ -26,7 +26,7 @@ each of its three attempts.
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------- |
 | `types`            | repeated `Type`                           | The types of resources                                        |
 | `conditions`       | map of `string` to `openfga.v1.Condition` | The conditions that relations take, by name                   |
-| `identifier_kinds` | repeated `IdentifierKind`                 | The kinds of identifiers, in the order that Pyrite tries them |
+| `identifier_kinds` | repeated `IdentifierKind`                 | The kinds of identifiers, in the order that Cloudeko IAM tries them |
 | `exchanges`        | repeated `ExchangeDefinition`             | The exchanges of the authentication service                   |
 
 A condition is OpenFGA's: a `name`, a CEL `expression`, and its `parameters` with their types, such as
@@ -39,13 +39,13 @@ A condition is OpenFGA's: a `name`, a CEL `expression`, and its `parameters` wit
 | `name`        | `string`                    | The name of the type, such as `acme.dev/Project`, which is also its type in OpenFGA and starts the names of its resources |
 | `parents`     | repeated `string`           | The types that its resources sit under; none for a type at the top                                                        |
 | `definition`  | `openfga.v1.TypeDefinition` | The OpenFGA type, with an empty `type`: its relations, and in `metadata` the types that each relation takes, by name      |
-| `permissions` | `Permissions`               | The relations that Pyrite checks                                                                                          |
+| `permissions` | `Permissions`               | The relations that Cloudeko IAM checks                                                                                          |
 | `grantable`   | repeated `string`           | The relations that the access service grants and revokes                                                                  |
 | `creator`     | `string`                    | The relation that the creator of a resource is granted on it; empty for none                                              |
 
-Pyrite adds the relation `parent` to the OpenFGA type of each type that has parents. It takes the parent types
-directly. `pyrite.dev/Key` and `pyrite.dev/Account` have their own requirements; see
-[Pyrite's types](pyrite-types.md).
+Cloudeko IAM adds the relation `parent` to the OpenFGA type of each type that has parents. It takes the parent types
+directly. `iam.cloudeko.dev/Key` and `iam.cloudeko.dev/Account` have their own requirements; see
+[Cloudeko IAM's types](iam-types.md).
 
 ## Permissions
 
@@ -60,7 +60,7 @@ directly. `pyrite.dev/Key` and `pyrite.dev/Account` have their own requirements;
 | ---------------- | -------- | ----------------------------------------------------------------------------------------------------- |
 | `name`           | `string` | The name of the kind, such as `email` or `employee-id`                                                |
 | `match`          | `string` | A CEL expression over `value` that is `true` when the value is of this kind                           |
-| `normalize`      | `string` | A CEL expression over `value` that gives the value that Pyrite stores; empty keeps the value as given |
+| `normalize`      | `string` | A CEL expression over `value` that gives the value that Cloudeko IAM stores; empty keeps the value as given |
 | `receives_codes` | `bool`   | Whether your application sends codes to identifiers of this kind                                      |
 
 Both expressions take one variable, `value`, the string as the caller gave it. They can use CEL's standard functions
@@ -130,7 +130,7 @@ A value is of a kind when it meets `match`, and its normalized value meets `matc
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | A type has a `name`.                                                               | `A type has no name.`                                                                                                              |
 | No two types have the same name.                                                   | `The type <type> is declared twice.`                                                                                               |
-| A name that starts with `pyrite.dev/` is `pyrite.dev/Key` or `pyrite.dev/Account`. | `The type <type> is Pyrite's; a declaration does not declare it.`                                                                  |
+| A name that starts with `iam.cloudeko.dev/` is `iam.cloudeko.dev/Key` or `iam.cloudeko.dev/Account`. | `The type <type> is Iam's; a declaration does not declare it.`                                                                  |
 | A name has 1 to 254 characters, without `:`, `#`, `@` or white space.              | `The type <type> has a name that does not match [^:#@\s]{1,254}.`                                                                  |
 | `definition.type` is empty: the name is the type in OpenFGA.                       | `The type <type> sets definition.type to <value>; leave it empty, because the type's name is its type in the authorization model.` |
 | Each parent is a declared type.                                                    | `The type <type> has the parent type <parent>, which is not declared.`                                                             |
@@ -140,10 +140,10 @@ A value is of a kind when it meets `match`, and its normalized value meets `matc
 | Rule                                                                                                                                  | Message                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | A relation name has 1 to 50 characters, without `:`, `#`, `@` or white space.                                                         | `The type <type> has the relation <relation>, whose name does not match [^:#@\s]{1,50}.`                                          |
-| No relation is named `parent`.                                                                                                        | `The type <type> declares the relation parent, which is Pyrite's: it holds the resource that a resource is under.`                |
+| No relation is named `parent`.                                                                                                        | `The type <type> declares the relation parent, which is Iam's: it holds the resource that a resource is under.`                |
 | `metadata` describes only relations of the type.                                                                                      | `The type <type> has metadata for <name>, which is not a relation.`                                                               |
 | A relation has direct types in `metadata` exactly when its rewrite has `this`, anywhere in it.                                        | `The relation <relation> of the type <type> has directly related types exactly when its rewrite has this.`                        |
-| A direct type is a declared type, or `pyrite.dev/Account`, which the model has without relations when it is not declared.             | `The type <type> grants <relation> to the type <direct>, which is not declared.`                                                  |
+| A direct type is a declared type, or `iam.cloudeko.dev/Account`, which the model has without relations when it is not declared.             | `The type <type> grants <relation> to the type <direct>, which is not declared.`                                                  |
 | A direct type with a relation, such as `acme.dev/Group#member`, names a relation of that type.                                        | `The type <type> grants <relation> to <direct>#<name>, which is not a relation of that type.`                                     |
 | A direct type's condition is a declared condition.                                                                                    | `The type <type> grants <relation> with the condition <condition>, which is not declared.`                                        |
 | A `computed_userset` names a relation of the same type.                                                                               | `The relation <relation> of the type <type> names <name>, which is not a relation of the type.`                                   |
@@ -160,10 +160,10 @@ A value is of a kind when it meets `match`, and its normalized value meets `matc
 | A type without parents has an empty `create`.                                                                                | `The type <type> has no parents, so its create permission is empty; anyone that the caller names creates one.`                             |
 | A type with parents has a `create` that is a relation of every parent type.                                                  | `The type <type> is created with the relation <create> on its parent, but the type <parent> does not declare it.`                          |
 | Each `grantable` relation is a relation of the type with direct types.                                                       | `The type <type> grants <relation>, which is not a relation of the type with direct types.`                                                |
-| A non-empty `creator` is a `grantable` relation that takes `pyrite.dev/Account` directly, without a condition or a wildcard. | `The type <type> grants <creator> to its creator, which has to be a grantable relation that takes pyrite.dev/Account without a condition.` |
-| `pyrite.dev/Key` has the relations `viewer`, `admin`, `encrypter`, `decrypter`, `signer` and `verifier`.                     | `The type pyrite.dev/Key lacks the relation <relation>, which Pyrite checks.`                                                              |
-| `pyrite.dev/Account` has the relations `owner`, `viewer` and `admin`.                                                        | `The type pyrite.dev/Account lacks the relation <relation>, which Pyrite checks.`                                                          |
-| The `owner` of `pyrite.dev/Account` takes `pyrite.dev/Account` directly, without a condition or a wildcard.                  | `The relation owner of pyrite.dev/Account takes pyrite.dev/Account directly; Pyrite grants it to each account on itself.`                  |
+| A non-empty `creator` is a `grantable` relation that takes `iam.cloudeko.dev/Account` directly, without a condition or a wildcard. | `The type <type> grants <creator> to its creator, which has to be a grantable relation that takes iam.cloudeko.dev/Account without a condition.` |
+| `iam.cloudeko.dev/Key` has the relations `viewer`, `admin`, `encrypter`, `decrypter`, `signer` and `verifier`.                     | `The type iam.cloudeko.dev/Key lacks the relation <relation>, which Iam checks.`                                                              |
+| `iam.cloudeko.dev/Account` has the relations `owner`, `viewer` and `admin`.                                                        | `The type iam.cloudeko.dev/Account lacks the relation <relation>, which Iam checks.`                                                          |
+| The `owner` of `iam.cloudeko.dev/Account` takes `iam.cloudeko.dev/Account` directly, without a condition or a wildcard.                  | `The relation owner of iam.cloudeko.dev/Account takes iam.cloudeko.dev/Account directly; Iam grants it to each account on itself.`                  |
 
 ## Rules of identifier kinds
 
@@ -180,7 +180,7 @@ A value is of a kind when it meets `match`, and its normalized value meets `matc
 | Rule                                                                                                                                  | Message                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | No two exchanges have the same name.                                                                                                  | `The exchange <exchange> is declared twice.`                                                                                  |
-| A declaration with exchanges declares `pyrite.dev/Account`.                                                                           | `The declaration has exchanges but no accounts; declare the type pyrite.dev/Account.`                                         |
+| A declaration with exchanges declares `iam.cloudeko.dev/Account`.                                                                           | `The declaration has exchanges but no accounts; declare the type iam.cloudeko.dev/Account.`                                         |
 | An exchange name matches `[a-z][a-z0-9-]{0,62}`.                                                                                      | `The exchange <exchange> has a name that does not match [a-z][a-z0-9-]{0,62}.`                                                |
 | An exchange has an input, and each completion has a kind.                                                                             | `The exchange <exchange> has no input, or a completion with no kind.`                                                         |
 | An exchange has at least one stage and at least one completion.                                                                       | `The exchange <exchange> has no stages or no completions.`                                                                    |
@@ -199,31 +199,31 @@ A value is of a kind when it meets `match`, and its normalized value meets `matc
 
 ## Rules of the options
 
-These rules fail `WriteDeclaration` with `FAILED_PRECONDITION`, because the options of Pyrite break them, not the
+These rules fail `WriteDeclaration` with `FAILED_PRECONDITION`, because the options of Cloudeko IAM break them, not the
 declaration:
 
 | Rule                                                                                                                                                               | Message                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| A declaration with `pyrite.dev/Key` needs a root key in the key options.                                                                                           | `The declaration has keys, whose material a root key seals, but the options name no root key.`                              |
-| A declaration with `pyrite.dev/Account` declares `pyrite.dev/Key`.                                                                                                 | `The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication; it has no keys.`       |
-| A declaration with `pyrite.dev/Account` needs `macKey`, `encryptionKey`, `issuer`, and the `id` and `name` of `relyingPartyOptions` in the authentication options. | `The declaration has accounts, which need the type pyrite.dev/Key and the options of authentication; these lack <options>.` |
+| A declaration with `iam.cloudeko.dev/Key` needs a root key in the key options.                                                                                           | `The declaration has keys, whose material a root key seals, but the options name no root key.`                              |
+| A declaration with `iam.cloudeko.dev/Account` declares `iam.cloudeko.dev/Key`.                                                                                                 | `The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication; it has no keys.`       |
+| A declaration with `iam.cloudeko.dev/Account` needs `macKey`, `encryptionKey`, `issuer`, and the `id` and `name` of `relyingPartyOptions` in the authentication options. | `The declaration has accounts, which need the type iam.cloudeko.dev/Key and the options of authentication; these lack <options>.` |
 
 For the options, see [Options](../deployment/options.md).
 
 ## Rules of changes
 
-A resource that Pyrite knows finds its type by the part of its name before the first `:`, and the resource that it is
+A resource that Cloudeko IAM knows finds its type by the part of its name before the first `:`, and the resource that it is
 under among the parents of the type. These rules compare the
-declaration with the latest one, and fail `WriteDeclaration` with `FAILED_PRECONDITION` while the table `pyrite_node`
+declaration with the latest one, and fail `WriteDeclaration` with `FAILED_PRECONDITION` while the table `iam_node`
 has resources of the type:
 
 | Rule                                                           | Message                                                                                                                                                                         |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A declaration keeps each type whose resources Pyrite knows.    | `The declaration drops the type <type>, but Pyrite knows resources of the type; forget them first, or keep the type as it is.`                                                  |
-| It keeps the `parents` of such a type; their order may change. | `The declaration changes the parents of the type <type> from [<parents>] to [<parents>], but Pyrite knows resources of the type; forget them first, or keep the type as it is.` |
+| A declaration keeps each type whose resources Cloudeko IAM knows.    | `The declaration drops the type <type>, but Iam knows resources of the type; forget them first, or keep the type as it is.`                                                  |
+| It keeps the `parents` of such a type; their order may change. | `The declaration changes the parents of the type <type> from [<parents>] to [<parents>], but Iam knows resources of the type; forget them first, or keep the type as it is.` |
 
 ## Related
 
 - [About declarations](about-declarations.md)
-- [Pyrite's types](pyrite-types.md)
+- [Cloudeko IAM's types](iam-types.md)
 - [Troubleshooting declarations](troubleshooting-declarations.md)

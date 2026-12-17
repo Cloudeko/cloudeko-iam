@@ -1,11 +1,11 @@
 # Sign and verify tokens
 
 Sign claims as a JWT, such as an access token that your gateway issues, verify it later, and publish the public key
-so that other parties verify it without Pyrite.
+so that other parties verify it without Cloudeko IAM.
 
 ## Before you begin
 
-- Declare `pyrite.dev/Key`, and give Pyrite a root key. See [Encrypt data](encrypt-data.md#before-you-begin).
+- Declare `iam.cloudeko.dev/Key`, and give Cloudeko IAM a root key. See [Encrypt data](encrypt-data.md#before-you-begin).
 - Make the parent of the key known, such as `acme.dev/Organization:organizations/acme`.
 - Have a client of the cryptography service, `CryptographyGrpcClient.create(client)`. See
   [Serve the services](../deployment/serve-the-services.md).
@@ -15,7 +15,7 @@ so that other parties verify it without Pyrite.
 1. Create a signing key. `ES256` signs with ECDSA on P-256, and gives the key the purpose `SIGNING`:
 
    ```java
-   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setKeyId("oauth")
+   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setKeyId("oauth")
        .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.ES256).build()).await();
    ```
 
@@ -26,9 +26,9 @@ so that other parties verify it without Pyrite.
    Struct claims = Struct.newBuilder()
        .putFields("iss", Value.newBuilder().setStringValue("https://auth.acme.dev").build())
        .putFields("aud", Value.newBuilder().setStringValue("https://api.acme.dev").build())
-       .putFields("sub", Value.newBuilder().setStringValue("pyrite.dev/Account:accounts/anne").build())
+       .putFields("sub", Value.newBuilder().setStringValue("iam.cloudeko.dev/Account:accounts/anne").build())
        .putFields("exp", Value.newBuilder().setNumberValue(now + 600).build()).build();
-   SignResponse signed = cryptography.sign(SignRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   SignResponse signed = cryptography.sign(SignRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKey("keys/oauth").setClaims(claims).setType("at+jwt").build()).await();
    String token = signed.getToken();
    ```
@@ -53,7 +53,7 @@ so that other parties verify it without Pyrite.
 
    ```java
    VerifyResponse verified = cryptography.verify(VerifyRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKey("keys/oauth").setToken(token).setExpected(expected).build()).await();
    ```
 
@@ -74,7 +74,7 @@ so that other parties verify it without Pyrite.
 The verification prints the subject of the token:
 
 ```text
-pyrite.dev/Account:accounts/anne
+iam.cloudeko.dev/Account:accounts/anne
 ```
 
 `verified.getVerified().getKeyVersion()` is `keyVersions/oauth-1`. A token with a changed payload is rejected with
@@ -88,7 +88,7 @@ carry. List the versions, and publish the public key of each enabled one in your
 
 ```java
 List<Struct> jwks = cryptography.listKeyVersions(ListKeyVersionsRequest.newBuilder()
-    .setSubject("pyrite.dev/Account:accounts/anne")
+    .setSubject("iam.cloudeko.dev/Account:accounts/anne")
     .setKey("keys/oauth").build()).await().getVersionsList().stream()
     .filter(version -> version.getState() == KeyVersion.State.ENABLED).map(KeyVersion::getPublicKey).toList();
 ```
@@ -99,19 +99,19 @@ because the next token is signed with it.
 ## Sign data with a MAC key
 
 A MAC key signs bytes as they are, such as a code that you send and check later. It also signs JWTs, with `HS256`,
-but has no public key: only Pyrite verifies them.
+but has no public key: only Cloudeko IAM verifies them.
 
 1. Create a key with the algorithm `HMAC_SHA256`, which gives it the purpose `MAC`:
 
    ```java
-   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setKeyId("codes")
+   cryptography.createKey(CreateKeyRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setKeyId("codes")
        .setParent("acme.dev/Organization:organizations/acme").setAlgorithm(Algorithm.HMAC_SHA256).build()).await();
    ```
 
 2. Sign the data:
 
    ```java
-   SignResponse mac = cryptography.sign(SignRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   SignResponse mac = cryptography.sign(SignRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKey("keys/codes")
        .setData(ByteString.copyFromUtf8("482913")).build()).await();
    ```
@@ -120,7 +120,7 @@ but has no public key: only Pyrite verifies them.
 
    ```java
    VerifyResponse checked = cryptography.verify(VerifyRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/anne")
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setKey("keys/codes").setDetached(Detached.newBuilder().setData(ByteString.copyFromUtf8("482913"))
            .setSignature(mac.getSignature())).build()).await();
    ```

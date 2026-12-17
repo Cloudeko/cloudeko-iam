@@ -1,5 +1,5 @@
-# proto-file: pyrite/schema/v1/schema.proto
-# proto-message: pyrite.schema.v1.Declaration
+# proto-file: cloudeko/iam/schema/v1/schema.proto
+# proto-message: cloudeko.iam.schema.v1.Declaration
 
 types {
   name: "acme.dev/Organization"
@@ -22,21 +22,21 @@ types {
       relations {
         key: "admin"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
       relations {
         key: "member"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
       relations {
         key: "blocked"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
@@ -74,11 +74,11 @@ types {
       relations {
         key: "member"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
-      relations { key: "manager" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "manager" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
     }
   }
   permissions { create: "admin" grant: "manager" }
@@ -157,30 +157,30 @@ types {
       relations {
         key: "owner"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
       relations {
         key: "editor"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
-          directly_related_user_types { type: "pyrite.dev/Account" condition: "not_expired" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" condition: "not_expired" }
         }
       }
       relations {
         key: "viewer"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
-          directly_related_user_types { type: "pyrite.dev/Account" wildcard {} }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" wildcard {} }
         }
       }
       relations {
         key: "blocked"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
@@ -201,7 +201,7 @@ types {
     }
     relations { key: "can_manage_stock" value { this {} } }
     metadata {
-      relations { key: "can_manage_stock" value { directly_related_user_types { type: "pyrite.dev/Account" wildcard {} } } }
+      relations { key: "can_manage_stock" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" wildcard {} } } }
     }
   }
   permissions { create: "admin" grant: "admin" }
@@ -232,7 +232,7 @@ types {
       relations {
         key: "member"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
@@ -243,7 +243,7 @@ types {
 }
 
 types {
-  name: "pyrite.dev/Key"
+  name: "iam.cloudeko.dev/Key"
   parents: "acme.dev/Organization"
   definition {
     relations {
@@ -282,28 +282,28 @@ types {
       value { union { child { this {} } child { computed_userset { relation: "signer" } } } }
     }
     metadata {
-      relations { key: "admin" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-      relations { key: "viewer" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "admin" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+      relations { key: "viewer" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
       relations {
         key: "encrypter"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
       relations {
         key: "decrypter"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
           directly_related_user_types { type: "acme.dev/Group" relation: "member" }
         }
       }
-      relations { key: "signer" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "signer" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
       relations {
         key: "verifier"
         value {
-          directly_related_user_types { type: "pyrite.dev/Account" }
-          directly_related_user_types { type: "pyrite.dev/Account" wildcard {} }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" }
+          directly_related_user_types { type: "iam.cloudeko.dev/Account" wildcard {} }
         }
       }
     }
@@ -314,7 +314,7 @@ types {
 }
 
 types {
-  name: "pyrite.dev/Account"
+  name: "iam.cloudeko.dev/Account"
   definition {
     relations { key: "owner" value { this {} } }
     relations {
@@ -326,9 +326,9 @@ types {
       value { union { child { this {} } child { computed_userset { relation: "admin" } } } }
     }
     metadata {
-      relations { key: "owner" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-      relations { key: "admin" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-      relations { key: "viewer" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "owner" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+      relations { key: "admin" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+      relations { key: "viewer" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
     }
   }
   permissions { grant: "admin" }

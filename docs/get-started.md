@@ -1,7 +1,7 @@
 # Get started
 
-In this guide, you serve Pyrite on PostgreSQL over the Vert.x event bus. You declare organizations and their
-projects, make one of each known to Pyrite, grant a relation on the organization, and check what another user may do
+In this guide, you serve Cloudeko IAM on PostgreSQL over the Vert.x event bus. You declare organizations and their
+projects, make one of each known to Cloudeko IAM, grant a relation on the organization, and check what another user may do
 on the project.
 
 ## Prerequisites
@@ -13,27 +13,27 @@ on the project.
 
 ## 1. Add the dependencies
 
-1. Add the GitHub Packages repositories of Pyrite and Cinder, and the dependencies of Pyrite, the Cinder driver of
+1. Add the GitHub Packages repositories of Cloudeko IAM and Cloudeko Data, and the dependencies of Cloudeko IAM, the Cloudeko Data driver of
    your database, its Vert.x client and the Vert.x gRPC event bus, to your `pom.xml`:
 
    <!-- x-release-please-start-version -->
    ```xml
    <repositories>
      <repository>
-       <id>github-pyrite</id>
-       <url>https://maven.pkg.github.com/zZHorizonZz/pyrite</url>
+       <id>github-cloudeko-iam</id>
+       <url>https://maven.pkg.github.com/cloudeko/cloudeko-iam</url>
      </repository>
      <repository>
-       <id>github-cinder</id>
-       <url>https://maven.pkg.github.com/zZHorizonZz/cinder</url>
+       <id>github-cloudeko-data</id>
+       <url>https://maven.pkg.github.com/cloudeko/cloudeko-data</url>
      </repository>
    </repositories>
 
    <dependencies>
      <dependency>
-       <groupId>dev.horizon</groupId>
-       <artifactId>pyrite</artifactId>
-       <version>0.5.1-SNAPSHOT</version>
+       <groupId>dev.cloudeko</groupId>
+       <artifactId>cloudeko-iam</artifactId>
+       <version>0.1.0-SNAPSHOT</version>
      </dependency>
    </dependencies>
    ```
@@ -41,9 +41,9 @@ on the project.
 
    ```xml
    <dependency>
-     <groupId>dev.horizon</groupId>
-     <artifactId>cinder-database-postgres</artifactId>
-     <version>0.6.0</version>
+     <groupId>dev.cloudeko</groupId>
+     <artifactId>cloudeko-data-postgres</artifactId>
+     <version>0.1.0</version>
    </dependency>
    <dependency>
      <groupId>io.vertx</groupId>
@@ -58,48 +58,48 @@ on the project.
    ```
 
 2. Create a personal access token with the `read:packages` scope, and add it to `~/.m2/settings.xml` for the ids of
-   your repositories and of those that Pyrite's POM names, `github-aquery`, `github-basepoint`, `github-leadseal` and
-   `github-spectrum`:
+   your repositories and of those that Cloudeko IAM's POM names, `github-cloudeko-aip`, `github-cloudeko-database`, `github-cloudeko-schema` and
+   `github-cloudeko-openfga`:
 
    ```xml
    <settings>
      <servers>
        <server>
-         <id>github-pyrite</id>
+         <id>github-cloudeko-iam</id>
          <username>YOUR_GITHUB_USERNAME</username>
          <password>YOUR_TOKEN</password>
        </server>
-       <!-- The same for github-cinder, github-aquery, github-basepoint, github-leadseal and github-spectrum. -->
+       <!-- The same for github-cloudeko-data, github-cloudeko-aip, github-cloudeko-database, github-cloudeko-schema and github-cloudeko-openfga. -->
      </servers>
    </settings>
    ```
 
-Pyrite brings Spectrum, which serves OpenFGA's API from the same database, and keeps its grants there. The JAR holds
+Cloudeko IAM brings Cloudeko OpenFGA, which serves OpenFGA's API from the same database, and keeps its grants there. The JAR holds
 its own copy of CEL, so you add no CEL dependency.
 
 ## 2. Create the tables
 
-Run Pyrite's migrations and Spectrum's, each with its own history table. Flyway needs its module
+Run Cloudeko IAM's migrations and Cloudeko OpenFGA's, each with its own history table. Flyway needs its module
 `flyway-database-postgresql` and the PostgreSQL JDBC driver:
 
 ```java
 String url = "jdbc:postgresql://localhost:5432/app";
-for (String set : List.of("pyrite", "spectrum")) {
-  Flyway.configure().dataSource(url, "app", "secret").locations("classpath:" + set + "/migration/**/postgresql")
+for (String set : List.of("iam", "openfga")) {
+  Flyway.configure().dataSource(url, "app", "secret").locations("classpath:cloudeko/" + set + "/migration/**/postgresql")
       .table(set + "_schema_history").baselineOnMigrate(true).load().migrate();
 }
 ```
 
-Pyrite does not store your resources. Your application keeps them in its own tables. See
+Cloudeko IAM does not store your resources. Your application keeps them in its own tables. See
 [Create the tables](deployment/create-the-tables.md).
 
 ## 3. Declare the types
 
-Save the declaration as `declaration.textproto`. It is a `pyrite.schema.v1.Declaration` in protobuf text format. A
+Save the declaration as `declaration.textproto`. It is a `cloudeko.iam.schema.v1.Declaration` in protobuf text format. A
 member of an organization views its projects, and the creator of each resource gets a relation on it:
 
 ```textproto
-# proto-message: pyrite.schema.v1.Declaration
+# proto-message: cloudeko.iam.schema.v1.Declaration
 
 types {
   name: "acme.dev/Organization"
@@ -110,8 +110,8 @@ types {
       value { union { child { this {} } child { computed_userset { relation: "admin" } } } }
     }
     metadata {
-      relations { key: "admin" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-      relations { key: "member" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "admin" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+      relations { key: "member" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
     }
   }
   permissions { grant: "admin" }
@@ -135,8 +135,8 @@ types {
       }
     }
     metadata {
-      relations { key: "owner" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
-      relations { key: "viewer" value { directly_related_user_types { type: "pyrite.dev/Account" } } }
+      relations { key: "owner" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
+      relations { key: "viewer" value { directly_related_user_types { type: "iam.cloudeko.dev/Account" } } }
     }
   }
   permissions { create: "admin" grant: "owner" }
@@ -145,12 +145,12 @@ types {
 }
 ```
 
-Pyrite adds the relation `parent` to each type with parents, so `tuple_to_userset` reaches the organization of a
+Cloudeko IAM adds the relation `parent` to each type with parents, so `tuple_to_userset` reaches the organization of a
 project. See [Declaration reference](declarations/declaration-reference.md).
 
 ## 4. Serve the services
 
-Add Spectrum's service and Pyrite's services, on one pool, to an event bus server:
+Add Cloudeko OpenFGA's service and Cloudeko IAM's services, on one pool, to an event bus server:
 
 ```java
 Vertx vertx = Vertx.vertx();
@@ -162,7 +162,7 @@ EventBusGrpcClient client = EventBusGrpcClient.client(vertx).await();
 server.addService(OpenFgaService.create(vertx, pool, driver));
 OpenFGAServiceGrpcClient openFga = OpenFGAServiceGrpcClient.create(client);
 
-Pyrite.pyrite(vertx, pool, driver, openFga, new PyriteOptions()).bind(server);
+Iam.iam(vertx, pool, driver, openFga, new IamOptions()).bind(server);
 ```
 
 `bind` adds the four services: schema, access, cryptography and authentication. See
@@ -185,12 +185,12 @@ Every service reads the latest declaration from then on.
 
 ## 6. Call the services
 
-1. Your application creates an organization in its own table. Make it known to Pyrite as
-   `pyrite.dev/Account:accounts/anne`. Anne gets `admin`, the type's `creator` relation:
+1. Your application creates an organization in its own table. Make it known to Cloudeko IAM as
+   `iam.cloudeko.dev/Account:accounts/anne`. Anne gets `admin`, the type's `creator` relation:
 
    ```java
    AccessGrpcClient access = AccessGrpcClient.create(client);
-   access.createObject(CreateObjectRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   access.createObject(CreateObjectRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setName("acme.dev/Organization:organizations/acme")
        .build()).await();
    ```
@@ -198,7 +198,7 @@ Every service reads the latest declaration from then on.
 2. Make a project in it known. Anne needs `admin` on the organization, the type's `create` permission:
 
    ```java
-   access.createObject(CreateObjectRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne")
+   access.createObject(CreateObjectRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne")
        .setName("acme.dev/Project:projects/ledger")
        .setParent("acme.dev/Organization:organizations/acme").build()).await();
    ```
@@ -206,16 +206,16 @@ Every service reads the latest declaration from then on.
 3. Grant Bob the relation `member` on the organization:
 
    ```java
-   access.createGrant(CreateGrantRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/anne").setGrant(Grant
+   access.createGrant(CreateGrantRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/anne").setGrant(Grant
        .newBuilder()
        .setObject("acme.dev/Organization:organizations/acme").setRelation("member")
-       .setGrantee("pyrite.dev/Account:accounts/bob")).build()).await();
+       .setGrantee("iam.cloudeko.dev/Account:accounts/bob")).build()).await();
    ```
 
 4. Check whether Bob views the project, before your application shows it to him:
 
    ```java
-   boolean allowed = access.check(CheckRequest.newBuilder().setSubject("pyrite.dev/Account:accounts/bob")
+   boolean allowed = access.check(CheckRequest.newBuilder().setSubject("iam.cloudeko.dev/Account:accounts/bob")
        .setObject("acme.dev/Project:projects/ledger")
        .setPermission("viewer").build()).await().getAllowed();
    ```
@@ -224,20 +224,20 @@ Every service reads the latest declaration from then on.
 
    ```java
    List<String> projects = access.listObjects(ListObjectsRequest.newBuilder()
-       .setSubject("pyrite.dev/Account:accounts/bob")
+       .setSubject("iam.cloudeko.dev/Account:accounts/bob")
        .setType("acme.dev/Project").setPermission("viewer").build()).await().getNamesList();
    ```
 
 ## Verify
 
 `allowed` is `true`, because Bob is a member of the organization of the project, and `projects` is
-`[acme.dev/Project:projects/ledger]`. The same check as `pyrite.dev/Account:accounts/carol` returns `false`. A call
+`[acme.dev/Project:projects/ledger]`. The same check as `iam.cloudeko.dev/Account:accounts/carol` returns `false`. A call
 before step 5 fails with `FAILED_PRECONDITION: No declaration is written; write one with
-pyrite.schema.v1.Schema.WriteDeclaration.` See [Troubleshooting deployment](deployment/troubleshooting-deployment.md).
+cloudeko.iam.schema.v1.Schema.WriteDeclaration.` See [Troubleshooting deployment](deployment/troubleshooting-deployment.md).
 
 ## Next steps
 
-- [About subjects and permissions](access/about-subjects-and-permissions.md): how Pyrite checks each call.
+- [About subjects and permissions](access/about-subjects-and-permissions.md): how Cloudeko IAM checks each call.
 - [Declare a type](declarations/declare-a-type.md): your own types and relations.
 - [Sign in with a password](accounts/sign-in-with-a-password.md): accounts and sessions.
 - [Encrypt data](keys/encrypt-data.md): keys and their versions.

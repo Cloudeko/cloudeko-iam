@@ -1,13 +1,13 @@
 # Troubleshooting access
 
 The errors of the access service, the most frequent first. Each code block shows the status of the call and its
-message. Pyrite makes each of these errors, except a refusal of OpenFGA, before the call writes anything, so the call
-changes nothing in Pyrite's tables or in OpenFGA.
+message. Cloudeko IAM makes each of these errors, except a refusal of OpenFGA, before the call writes anything, so the call
+changes nothing in Cloudeko IAM's tables or in OpenFGA.
 
 ## The subject ... has no ... on ...
 
 ```text
-PERMISSION_DENIED: The subject pyrite.dev/Account:accounts/bob has no owner on acme.dev/Project:projects/ledger.
+PERMISSION_DENIED: The subject iam.cloudeko.dev/Account:accounts/bob has no owner on acme.dev/Project:projects/ledger.
 ```
 
 **Cause:** The subject does not hold the relation that the call checks. The message names it: the type's `create`
@@ -38,13 +38,13 @@ one known once, parents first. See [About resources](about-resources.md).
 ## The subject ... is not a principal of the form type:id
 
 ```text
-INVALID_ARGUMENT: The subject 'anne' is not a principal of the form type:id, such as pyrite.dev/Account:accounts/anne.
+INVALID_ARGUMENT: The subject 'anne' is not a principal of the form type:id, such as iam.cloudeko.dev/Account:accounts/anne.
 ```
 
 **Cause:** The `subject` or the `principal` of the request is an id, a resource name, a wildcard or a set, not a
 principal.
 
-**Fix:** Name the principal: `pyrite.dev/Account:accounts/anne`, not `anne`, `accounts/anne`, `pyrite.dev/Account:*` or
+**Fix:** Name the principal: `iam.cloudeko.dev/Account:accounts/anne`, not `anne`, `accounts/anne`, `iam.cloudeko.dev/Account:*` or
 `acme.dev/Group:groups/finance#member`.
 
 **Verify:** The call no longer fails with `INVALID_ARGUMENT`.
@@ -55,7 +55,7 @@ principal.
 ALREADY_EXISTS: The resource acme.dev/Project:projects/ledger is known already.
 ```
 
-**Cause:** `CreateObject` of a name that Pyrite knows, such as a retry of a call that succeeded, or a name that your
+**Cause:** `CreateObject` of a name that Cloudeko IAM knows, such as a retry of a call that succeeded, or a name that your
 application gave twice.
 
 **Fix:** Treat the resource as known, or forget the old one with `DeleteObject` before the name is taken again.
@@ -112,8 +112,8 @@ INVALID_ARGUMENT: The grantee 'bob' is not of the form type:id, type:* or type:i
 **Cause:** The grantee of a grant is an id, a resource name, empty, or a set of every object, such as
 `group:*#member`.
 
-**Fix:** Name a principal, such as `pyrite.dev/Account:accounts/bob`, every principal of a type, such as
-`pyrite.dev/Account:*`, or a set, such as `acme.dev/Group:groups/finance#member`.
+**Fix:** Name a principal, such as `iam.cloudeko.dev/Account:accounts/bob`, every principal of a type, such as
+`iam.cloudeko.dev/Account:*`, or a set, such as `acme.dev/Group:groups/finance#member`.
 
 **Verify:** `CreateGrant` gives the grant.
 
@@ -123,7 +123,7 @@ INVALID_ARGUMENT: The grantee 'bob' is not of the form type:id, type:* or type:i
 INVALID_ARGUMENT: Invalid status: actual:INVALID_ARGUMENT, expected:OK
 ```
 
-**Cause:** OpenFGA refused the call, and Pyrite ends the call with the status of OpenFGA. The gRPC client of Vert.x
+**Cause:** OpenFGA refused the call, and Cloudeko IAM ends the call with the status of OpenFGA. The gRPC client of Vert.x
 gives the status without the message of OpenFGA. OpenFGA refuses a grant to a type or a set that the relation does not
 take, such as `acme.dev/Project:projects/payroll` or `acme.dev/Group:groups/finance` for `owner`, a condition that the
 relation does not take, a value of a condition of another type than its parameter, and a check whose conditions miss a
@@ -235,7 +235,7 @@ INVALID_ARGUMENT: The request names no subject type.
 
 **Cause:** `ListSubjects` with an empty `subject_type`.
 
-**Fix:** Name the type of the principals, such as `pyrite.dev/Account`, or a set, such as `acme.dev/Group#member`.
+**Fix:** Name the type of the principals, such as `iam.cloudeko.dev/Account`, or a set, such as `acme.dev/Group#member`.
 
 **Verify:** `ListSubjects` gives the principals.
 

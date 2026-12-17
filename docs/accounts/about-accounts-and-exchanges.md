@@ -1,7 +1,7 @@
 # About accounts and exchanges
 
-An account is a resource of the type `pyrite.dev/Account`, such as `accounts/anne`, whose principal is
-`pyrite.dev/Account:accounts/anne`. The authentication service keeps accounts, proves through exchanges that a caller
+An account is a resource of the type `iam.cloudeko.dev/Account`, such as `accounts/anne`, whose principal is
+`iam.cloudeko.dev/Account:accounts/anne`. The authentication service keeps accounts, proves through exchanges that a caller
 holds one, and issues sessions. The declaration defines each exchange: what it starts from, what each of its stages
 requires, and what it does at the end.
 
@@ -10,13 +10,13 @@ exchanges { name: "sign-in" input: IDENTIFIER stages { factors: 1 } completes: I
 ```
 
 `StartExchange` of `sign-in` with `anne@acme.dev` gives an exchange whose challenges name the answers that its stage
-takes, such as `pyrite.authentication.v1.PasswordAnswer`. `ContinueExchange` with Anne's password meets the stage. The
+takes, such as `cloudeko.iam.authentication.v1.PasswordAnswer`. `ContinueExchange` with Anne's password meets the stage. The
 exchange is done, and its result holds a `TokenSet`. `Authenticate` with its access token gives the principal
-`pyrite.dev/Account:accounts/anne` on later calls.
+`iam.cloudeko.dev/Account:accounts/anne` on later calls.
 
 ## Accounts and what they hold
 
-Accounts are at the top of the hierarchy: `pyrite.dev/Account` has no parents. Each account holds three kinds of
+Accounts are at the top of the hierarchy: `iam.cloudeko.dev/Account` has no parents. Each account holds three kinds of
 records, which the authentication service keeps under it. They are not declared types, so a call on them checks a
 relation on their account.
 
@@ -49,11 +49,11 @@ sessions and exchanges, and every grant on it and to it.
 
 ## Identifier kinds
 
-Each identifier has a kind that the declaration names, such as `email`, `phone` or `username`. Pyrite has no kinds of
+Each identifier has a kind that the declaration names, such as `email`, `phone` or `username`. Cloudeko IAM has no kinds of
 its own, and no rules of its own for what an address or a number looks like. The CEL expressions of each kind decide:
 
 - **`match`** decides whether a value is of the kind.
-- **`normalize`** gives the value that Pyrite stores and compares, such as the address trimmed and in lower case.
+- **`normalize`** gives the value that Cloudeko IAM stores and compares, such as the address trimmed and in lower case.
   The normalized value must still meet `match`.
 - **`receives_codes`** decides whether a stage with `identifier` sends a code to an identifier of the kind.
 
@@ -61,7 +61,7 @@ its own, and no rules of its own for what an address or a number looks like. The
 the first kind, in the order of the declaration, whose `match` the value meets. With the kinds `email`, `phone` and
 `username`, in that order:
 
-| The person types   | Kind       | Pyrite stores and compares |
+| The person types   | Kind       | Cloudeko IAM stores and compares |
 | ------------------ | ---------- | -------------------------- |
 | `Anne@Acme.dev`    | `email`    | `anne@acme.dev`            |
 | `+420 777 123 456` | `phone`    | `+420777123456`            |
@@ -79,7 +79,7 @@ after it.
 | Names no kind, and no kind matches, in `StartExchange` of `SUBJECT_IDENTIFIER` | `NOT_FOUND`                                      |
 | Has a blank identifier, in `StartExchange` of an exchange that takes one       | `INVALID_ARGUMENT`                               |
 
-`StartExchange` does not fail for a value of no kind, so that a sign-in page does not tell what Pyrite accepts. See
+`StartExchange` does not fail for a value of no kind, so that a sign-in page does not tell what Cloudeko IAM accepts. See
 [Unknown identifiers](#unknown-identifiers).
 
 ## Exchanges
@@ -111,7 +111,7 @@ An exchange that is done has a `result`:
 | `identifiers` | The identifiers that `MARK_VERIFIED` verified                            |
 | `factors`     | The factors that `ACTIVATE_FACTOR` activated                             |
 | `sessions`    | The sessions that `ISSUE_SESSION` issued                                 |
-| `issued`      | The credentials that Pyrite gives once: a `TokenSet`, or `RecoveryCodes` |
+| `issued`      | The credentials that Cloudeko IAM gives once: a `TokenSet`, or `RecoveryCodes` |
 
 ## Stages and factors
 
@@ -121,7 +121,7 @@ A stage requires one or more of these:
 | -------------------- | -------------------------------------------------------------------------------------------- |
 | `factors: N`         | Answers that prove N of knowledge, possession, inherence and a sign-in at a provider, 0 to 3 |
 | `phishing_resistant` | A passkey                                                                                    |
-| `identifier`         | The code that Pyrite sent to the identifier of the exchange                                  |
+| `identifier`         | The code that Cloudeko IAM sent to the identifier of the exchange                                  |
 | `enrol`              | A new factor of that kind, in a stage of its own                                             |
 
 | Answer               | Proves                                                                 |
@@ -144,7 +144,7 @@ codes replaces the active one of its kind; passkeys add up.
 ## Challenges and answers
 
 `StartExchange` and `ContinueExchange` give the exchange with its `challenges`: the answers that it takes next. Each
-challenge names its answer message in `method`, such as `pyrite.authentication.v1.PasswordAnswer`. Some carry
+challenge names its answer message in `method`, such as `cloudeko.iam.authentication.v1.PasswordAnswer`. Some carry
 `parameters`: `TotpProvisioning` with the `otpauth` URI of a TOTP enrolment, `PasskeyOptions` with the WebAuthn options
 of a passkey, and `ProviderRedirects` with the authorization URL of each provider.
 
@@ -163,7 +163,7 @@ one too. An exchange expires `exchangeLifetime` after it starts, 15 minutes by d
 ## Codes
 
 A stage with `identifier` proves that the caller receives messages at the identifier of the exchange. When the exchange
-reaches the stage, Pyrite makes a code of six digits, keeps only its MAC, and gives the code in the exchange's
+reaches the stage, Cloudeko IAM makes a code of six digits, keeps only its MAC, and gives the code in the exchange's
 `deliveries`. Only an identifier whose kind has `receives_codes` gets a code. It must also be verified, except in an
 exchange whose input is `SUBJECT_IDENTIFIER`, which is how an identifier comes to be verified.
 
@@ -175,7 +175,7 @@ exchange whose input is `SUBJECT_IDENTIFIER`, which is how an identifier comes t
 | `kind`              | The kind of the identifier, such as `email`                                    |
 | `identifier`        | The name of the identifier, such as `identifiers/0b0d...`                      |
 
-Pyrite sends no messages. Your application picks how to send each code by its `kind`, such as a mail for `email` and
+Cloudeko IAM sends no messages. Your application picks how to send each code by its `kind`, such as a mail for `email` and
 a text message for `phone`, and the person answers with a `CodeAnswer`. A code interceptor can send the codes
 instead, so that no response carries one. See [Intercept exchanges](intercept-exchanges.md).
 
@@ -187,9 +187,9 @@ code went in the form that it chooses, such as `a***@acme.dev`.
 
 An exchange that starts from an identifier that no account has does not fail. Neither does an exchange that starts from
 a value of no declared kind, when the request names no kind. Such an exchange takes the same answers as an exchange of a
-real account, none of them right, and runs out of answers the same way. A password answer takes as long, because Pyrite
+real account, none of them right, and runs out of answers the same way. A password answer takes as long, because Cloudeko IAM
 hashes a password that no account has. The exchange has no deliveries, and its code challenge is the same, and as slow,
-because Pyrite signs a code all the same. Show the person the same page either way, so that your application does not
+because Cloudeko IAM signs a code all the same. Show the person the same page either way, so that your application does not
 tell whether an account exists.
 
 ## Sessions
@@ -198,15 +198,15 @@ A session is the server's record of one sign-in. An exchange with `ISSUE_SESSION
 tokens once, in `issued` of its result, as a `TokenSet`:
 
 - The **access token** is a JWT of type `at+jwt`, which the access token key of the options signs. Its claims are `iss`,
-  the issuer of the options; `sub`, the subject of the account, such as `pyrite.dev/Account:accounts/anne`; `sid`, the
+  the issuer of the options; `sub`, the subject of the account, such as `iam.cloudeko.dev/Account:accounts/anne`; `sid`, the
   session; `iat`, `exp` and `jti`. It lasts `accessTokenLifetime`, 5 minutes by default. A caller sends it with each
   call.
-- The **refresh token** is opaque: the id of its row, a dot, and a random secret. Pyrite keeps only a MAC of the secret,
+- The **refresh token** is opaque: the id of its row, a dot, and a random secret. Cloudeko IAM keeps only a MAC of the secret,
   made with the MAC key of the options. A client keeps it to itself, and trades it with `RefreshSession` for a new
   access token and a new refresh token before the access token expires.
 
 A refresh token works once. A refresh marks it as used in the same statement that checks it, so two refreshes with
-one token cannot both succeed; a token that comes back after its trade was copied, so Pyrite ends its session, and the
+one token cannot both succeed; a token that comes back after its trade was copied, so Cloudeko IAM ends its session, and the
 newest tokens stop working too.
 
 `Authenticate` takes an access token, checks its signature, its type, its issuer and its expiry, and that its session
@@ -223,15 +223,15 @@ A session ends at the first of these, on the clock of the database:
 - A refresh token that comes back after its trade.
 - The deletion of its account.
 
-`Pyrite.purge()` deletes the rows of sessions that were ended or passed their `expire_time`, with the factors that were
+`Iam.purge()` deletes the rows of sessions that were ended or passed their `expire_time`, with the factors that were
 replaced, those whose enrolment was never finished, and the exchanges that expired. A session that idled out keeps its
 row until its `expire_time`. See [Purge deleted resources](../access/purge-deleted-resources.md).
 
 ## Secrets
 
-Pyrite hashes passwords with Argon2id, and encrypts TOTP secrets with the encryption key that the options name. It
+Cloudeko IAM hashes passwords with Argon2id, and encrypts TOTP secrets with the encryption key that the options name. It
 keeps the MACs of refresh tokens, codes and recovery codes, made with the MAC key, and never the values. A
-declaration with accounts therefore needs `pyrite.dev/Key`, and options of authentication with a MAC key, an
+declaration with accounts therefore needs `iam.cloudeko.dev/Key`, and options of authentication with a MAC key, an
 encryption key, an issuer and a relying party. See [Options](../deployment/options.md).
 
 ## What an exchange is not
