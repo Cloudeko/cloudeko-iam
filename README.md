@@ -127,9 +127,9 @@ that broke.
    mvn verify
    ```
 
-To run on one database, name it with `cloudeko.iam.test.database`: `postgres`, `mariadb`, `sqlserver` or `sqlite`. The
-few unit tests run on SQLite unless the property names another. To test another server version, set its image with
-a system property:
+To run on one database, run its profile, `postgres`, `mariadb`, `sqlserver` or `sqlite`, such as `mvn verify -Ppostgres`.
+Each profile sets `cloudeko.iam.test.database` to its name. The few unit tests run on SQLite unless the property names
+another. To test another server version, set its image with a system property:
 
 | Property                      | Default                                      |
 | ----------------------------- | -------------------------------------------- |

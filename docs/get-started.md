@@ -58,8 +58,7 @@ on the project.
    ```
 
 2. Create a personal access token with the `read:packages` scope, and add it to `~/.m2/settings.xml` for the ids of
-   your repositories and of those that Cloudeko IAM's POM names, `github-cloudeko-aip`, `github-cloudeko-database`, `github-cloudeko-schema` and
-   `github-cloudeko-openfga`:
+   your repositories and of the one that Cloudeko IAM's POM names, `github`:
 
    ```xml
    <settings>
@@ -69,7 +68,7 @@ on the project.
          <username>YOUR_GITHUB_USERNAME</username>
          <password>YOUR_TOKEN</password>
        </server>
-       <!-- The same for github-cloudeko-data, github-cloudeko-aip, github-cloudeko-database, github-cloudeko-schema and github-cloudeko-openfga. -->
+       <!-- The same for github-cloudeko-data and github. -->
      </servers>
    </settings>
    ```
