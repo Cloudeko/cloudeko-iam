@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.1...v0.1.2) (2026-12-19)
+
+
+### Dependencies
+
+* update dependency dev.cloudeko:cloudeko-parent to v0.1.1 ([#22](https://github.com/Cloudeko/cloudeko-iam/issues/22)) ([237cc81](https://github.com/Cloudeko/cloudeko-iam/commit/237cc81b479eee0f1452c1e338d72fa9e66d6e09))
+* update flyway.version to v13.15.0 ([#23](https://github.com/Cloudeko/cloudeko-iam/issues/23)) ([c7ce2ee](https://github.com/Cloudeko/cloudeko-iam/commit/c7ce2eef7591e01d17cdbca0224d6197ed9613ae))
+
 ## [0.1.1](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.0...v0.1.1) (2026-12-17)
 
 

@@ -9,7 +9,7 @@
   </parent>
   <groupId>dev.cloudeko</groupId>
   <artifactId>cloudeko-iam</artifactId>
-  <version>0.1.2-SNAPSHOT</version>
+  <version>0.1.2</version>
   <name>Cloudeko IAM</name>
   <description>The data layer of a Vert.x application with identity and access built in: the application declares its
     types, and every read and write runs as a subject that Cloudeko IAM checks.</description>
