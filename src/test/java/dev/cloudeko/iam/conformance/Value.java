@@ -44,6 +44,7 @@ public record Value<T>(String name) {
   public static final Value<Account> ACCOUNT = new Value<>("the last account read");
   public static final Value<Boolean> ALLOWED = new Value<>("the answer of the last check");
   public static final Value<byte[]> TOTP_SECRET = new Value<>("the secret of the last TOTP enrolment");
+  public static final Value<Long> TOTP_STEP = new Value<>("the time step of the last TOTP answer");
   public static final Value<byte[]> OTHER_TOTP_SECRET = new Value<>("a TOTP secret kept aside");
   public static final Value<List<String>> RECOVERY_CODES = new Value<>("the recovery codes of the last enrolment");
   public static final Value<List<String>> OTHER_RECOVERY_CODES = new Value<>("recovery codes kept aside");

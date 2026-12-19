@@ -21,14 +21,17 @@ public record AnswerTotp(Value<byte[]> secret, long offset) implements Condition
   private static final int BOUND = 1_000_000;
 
   /**
-   * Gives the TOTP code of a secret, at a step from the current one, with SHA-1 and six digits.
+   * Gives the TOTP code of a secret at a time step, with SHA-1 and six digits.
    */
-  public static String code(byte[] secret, long offset) {
+  public static long currentStep() {
+    return Instant.now().getEpochSecond() / STEP_SECONDS;
+  }
+
+  public static String code(byte[] secret, long step) {
     try {
       Mac mac = Mac.getInstance("HmacSHA1");
       mac.init(new SecretKeySpec(secret, "HmacSHA1"));
-      byte[] hash = mac.doFinal(ByteBuffer.allocate(Long.BYTES).putLong(Instant.now().getEpochSecond()
-          / STEP_SECONDS + offset).array());
+      byte[] hash = mac.doFinal(ByteBuffer.allocate(Long.BYTES).putLong(step).array());
       int at = hash[hash.length - 1] & 0xf;
       int binary = ((hash[at] & 0x7f) << 24) | ((hash[at + 1] & 0xff) << 16) | ((hash[at + 2] & 0xff) << 8)
           | (hash[at + 3] & 0xff);
@@ -40,6 +43,8 @@ public record AnswerTotp(Value<byte[]> secret, long offset) implements Condition
 
   @Override
   public void evaluate(Environment environment) throws Exception {
-    environment.answer(TotpAnswer.newBuilder().setCode(code(environment.get(secret), offset)).build());
+    long step = currentStep() + offset;
+    environment.put(Value.TOTP_STEP, step);
+    environment.answer(TotpAnswer.newBuilder().setCode(code(environment.get(secret), step)).build());
   }
 }
