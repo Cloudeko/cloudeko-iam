@@ -71,15 +71,15 @@ To serve Cloudeko IAM and check your first permission, refer to [Get started](do
 and Vert.x 5. It is the Java module `dev.cloudeko.iam`. The JAR contains cel-java, RE2/J and ANTLR under
 `dev.cloudeko.iam.shaded`, so your application adds no CEL module.
 
-<!-- x-release-please-start-version -->
+<!-- x-release-please-released-start-version -->
 ```xml
 <dependency>
   <groupId>dev.cloudeko</groupId>
   <artifactId>cloudeko-iam</artifactId>
-  <version>0.1.3-SNAPSHOT</version>
+  <version>0.1.2</version>
 </dependency>
 ```
-<!-- x-release-please-end -->
+<!-- x-release-please-released-end -->
 
 ## Documentation
 

@@ -16,7 +16,7 @@ on the project.
 1. Add the GitHub Packages repositories of Cloudeko IAM and Cloudeko Data, and the dependencies of Cloudeko IAM, the Cloudeko Data driver of
    your database, its Vert.x client and the Vert.x gRPC event bus, to your `pom.xml`:
 
-   <!-- x-release-please-start-version -->
+   <!-- x-release-please-released-start-version -->
    ```xml
    <repositories>
      <repository>
@@ -33,11 +33,11 @@ on the project.
      <dependency>
        <groupId>dev.cloudeko</groupId>
        <artifactId>cloudeko-iam</artifactId>
-       <version>0.1.3-SNAPSHOT</version>
+       <version>0.1.2</version>
      </dependency>
    </dependencies>
    ```
-   <!-- x-release-please-end -->
+   <!-- x-release-please-released-end -->
 
    ```xml
    <dependency>
