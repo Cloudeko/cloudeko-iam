@@ -28,7 +28,7 @@
   </scm>
   <properties>
     <github.repository>cloudeko-iam</github.repository>
-    <cloudeko-aip.version>0.1.1</cloudeko-aip.version>
+    <cloudeko-aip.version>0.1.2</cloudeko-aip.version>
     <cloudeko-database.version>0.1.1</cloudeko-database.version>
     <bouncycastle.version>1.87</bouncycastle.version>
     <caffeine.version>3.3.1</caffeine.version>
