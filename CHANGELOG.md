@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.2...v0.1.3) (2026-12-24)
+
+
+### Fixes
+
+* a native image can run the services ([0642b24](https://github.com/Cloudeko/cloudeko-iam/commit/0642b24009406b00fda7cfaced4669039a2604d8))
+
 ## [0.1.2](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.1...v0.1.2) (2026-12-19)
 
 
