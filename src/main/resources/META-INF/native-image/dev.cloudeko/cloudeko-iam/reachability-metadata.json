@@ -1,0 +1,224 @@
+{
+  "reflection": [
+    {
+      "type": "com.webauthn4j.converter.jackson.deserializer.cbor.COSEKeyEnvelope",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.AuthenticatorAssertionResponse",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.AuthenticatorAttachment",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.AuthenticatorAttestationResponse",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.AuthenticatorResponse",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.AuthenticatorTransport",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.PublicKeyCredential",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.PublicKeyCredentialType",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.AttestationObject",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.AKPCOSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.AbstractCOSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.COSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.Curve",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.EC2COSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.EdDSACOSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.authenticator.RSACOSEKey",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.AndroidKeyAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.AndroidSafetyNetAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.AppleAnonymousAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.AttestationCertificatePath",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.AttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.COSEAlgorithmIdentifier",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.COSEKeyOperation",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.COSEKeyType",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.FIDOU2FAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.NoneAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.PackedAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.Response",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.attestation.statement.TPMAttestationStatement",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.client.ClientDataType",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.client.CollectedClientData",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.client.Origin",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.client.TokenBinding",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.client.TokenBindingStatus",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.HMACGetSecretOutput",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.UvmEntries",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.UvmEntry",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.authenticator.AuthenticationExtensionsAuthenticatorOutputs",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.client.AuthenticationExtensionsClientOutputs",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.client.AuthenticationExtensionsLargeBlobOutputs",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.extension.client.CredentialPropertiesOutput",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.jws.JWAIdentifier",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.webauthn4j.data.jws.JWSHeader",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    }
+  ],
+  "resources": [
+    {
+      "glob": "cloudeko/iam/migration/*/*/*.sql"
+    }
+  ]
+}

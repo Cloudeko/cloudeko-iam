@@ -4,7 +4,7 @@
   <parent>
     <groupId>dev.cloudeko</groupId>
     <artifactId>cloudeko-parent</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.3</version>
     <relativePath/>
   </parent>
   <groupId>dev.cloudeko</groupId>
@@ -34,10 +34,10 @@
     <caffeine.version>3.3.1</caffeine.version>
     <guava.version>33.8.0-jre</guava.version>
     <cloudeko-data.version>0.1.1</cloudeko-data.version>
-    <cloudeko-schema.version>0.1.1</cloudeko-schema.version>
+    <cloudeko-schema.version>0.1.5</cloudeko-schema.version>
     <openfga-language.version>0.3.0</openfga-language.version>
     <nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
-    <cloudeko-openfga.version>0.1.1</cloudeko-openfga.version>
+    <cloudeko-openfga.version>0.1.3</cloudeko-openfga.version>
     <tink.version>1.24.0</tink.version>
     <webauthn4j.version>0.32.1.RELEASE</webauthn4j.version>
     <flyway.version>13.15.0</flyway.version>
