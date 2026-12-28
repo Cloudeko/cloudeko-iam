@@ -225,6 +225,10 @@ message Factor {
 
   // Whether a passkey verified its user when it was registered.
   bool user_verified = 16;
+
+  // When a password expires. An exchange takes an expired password only when it also enrols a new one. Null for a
+  // password that does not expire, and for the other kinds.
+  optional string expire_time = 17 [(cloudeko.schema.v1.column).timestamp = {}];
 }
 
 // A session of an account: the resource iam.cloudeko.dev/Session, under its account.

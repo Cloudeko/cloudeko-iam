@@ -31,7 +31,7 @@ final class PasskeyVerifier extends FactorVerifier<PasskeyAnswer> {
   }
 
   @Override
-  Future<Set<Proof>> check(Tables.Factor factor, PasskeyAnswer answer, byte[] nonce) {
-    return factors.verifyPasskey(factor, answer.getCredential(), nonce);
+  Future<Set<Proof>> check(ExchangeRecord exchange, Tables.Factor factor, PasskeyAnswer answer) {
+    return factors.verifyPasskey(factor, answer.getCredential(), exchange.nonce().orElse(new byte[0]));
   }
 }

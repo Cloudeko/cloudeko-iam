@@ -20,8 +20,6 @@ import java.util.function.Function;
 abstract sealed class FactorVerifier<A extends Message> implements Verifier<A>
     permits PasswordVerifier, TotpVerifier, RecoveryCodeVerifier, PasskeyVerifier {
 
-  private static final byte[] NO_NONCE = new byte[0];
-
   final FactorService factors;
   private final Tables.Factor.Kind kind;
   private final A prototype;
@@ -54,10 +52,10 @@ abstract sealed class FactorVerifier<A extends Message> implements Verifier<A>
   /**
    * Checks an answer against one factor, with what a right answer changes, such as a code that works once.
    *
-   * @param nonce the nonce of the stage, or an empty array when it expired
+   * @param exchange the exchange, at the stage that the answer answers
    * @return the factors that the answer proves, or none for a wrong answer
    */
-  abstract Future<Set<Proof>> check(Tables.Factor factor, A answer, byte[] nonce);
+  abstract Future<Set<Proof>> check(ExchangeRecord exchange, Tables.Factor factor, A answer);
 
   /**
    * Does the work that an account without a factor of the kind costs, such as hashing a decoy password.
@@ -68,12 +66,11 @@ abstract sealed class FactorVerifier<A extends Message> implements Verifier<A>
 
   @Override
   public Future<Optional<Evidence>> verify(ExchangeRecord exchange, A answer) {
-    byte[] nonce = exchange.nonce().orElse(NO_NONCE);
     return exchange.claimant().factors(kind).compose(found -> {
       if (found.isEmpty()) {
         return absent().map(Optional.<Evidence> empty());
       }
-      return first(found, factor -> check(factor, answer, nonce)).map(proofs -> proofs.isEmpty()
+      return first(found, factor -> check(exchange, factor, answer)).map(proofs -> proofs.isEmpty()
           ? Optional.<Evidence> empty()
           : Optional.of(Evidence.of(proofs, proves.phishingResistant())));
     });

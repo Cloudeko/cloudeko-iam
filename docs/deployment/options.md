@@ -109,6 +109,11 @@ Argon2 gives each lane at least 8 KiB of memory, so `setMemory` and `setParallel
 less. To lower the memory below that of the lanes before, set the lanes first:
 `new Argon2Options().setParallelism(1).setMemory(19_456)`.
 
+Each stored hash is a PHC string, which names its algorithm and cost, such as
+`$argon2id$v=19$m=65536,t=3,p=4$<salt>$<hash>`. After you change these options, the existing passwords still work. The
+next time that a person gives the right password, Cloudeko IAM hashes it again with the new options and replaces the
+stored hash.
+
 ## Related
 
 - [Serve the services](serve-the-services.md)

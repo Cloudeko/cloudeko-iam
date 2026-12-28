@@ -21,6 +21,6 @@ public final class ProviderPlan implements Plan {
         ProviderLinkUniqueness::new, ProviderState::new, ProviderNonce::new, ProviderCodeChallenge::new,
         ProviderCodeReplay::new, ProviderEmailSignIn::new, ProviderEmailConfirm::new, ProviderUnverifiedEmail::new,
         ProviderEmailOfUnverifiedIdentifier::new, ProviderUnlink::new, FactorDeletePermission::new,
-        LastFactor::new);
+        LastFactor::new, ProviderSignInWithExpiredPassword::new);
   }
 }

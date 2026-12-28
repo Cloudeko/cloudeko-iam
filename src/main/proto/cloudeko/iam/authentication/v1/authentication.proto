@@ -39,6 +39,11 @@ service Authentication {
   // again. The account keeps a factor that signs in on its own: a password, a passkey or a linked provider account.
   rpc DeleteFactor(DeleteFactorRequest) returns (google.protobuf.Empty);
 
+  // Makes the password of an account expire now. From then on, an exchange takes the password only when it also enrols
+  // a new one, which replaces it and does not expire. The sessions of the account go on. An account without a password
+  // fails with FAILED_PRECONDITION.
+  rpc ExpirePassword(ExpirePasswordRequest) returns (google.protobuf.Empty);
+
   // Gives a session of an account.
   rpc GetSession(GetSessionRequest) returns (Session);
 
@@ -318,6 +323,9 @@ message Factor {
   // The name of the provider in the options, such as google, for a factor of the kind PROVIDER.
   string provider = 4;
 
+  // Whether the factor is a password that has expired.
+  bool expired = 5;
+
   enum Kind {
     KIND_UNSPECIFIED = 0;
     PASSWORD = 1;
@@ -404,6 +412,13 @@ message DeleteFactorRequest {
 
   // The factor's name, such as factors/0b0d....
   string name = 2;
+}
+
+message ExpirePasswordRequest {
+  string subject = 1;
+
+  // The account, such as accounts/anne.
+  string account = 2;
 }
 
 message GetSessionRequest {

@@ -58,6 +58,7 @@ Each call can also fail with `INVALID_ARGUMENT` and `INTERNAL`.
 | `RefreshSession`                | `UNAUTHENTICATED` for a wrong refresh token, an ended session, or a token used before, which ends its session            |
 | `ListFactors`                   | `NOT_FOUND`, `PERMISSION_DENIED`                                                                                         |
 | `DeleteFactor`                  | `NOT_FOUND`, also for a removed factor, `PERMISSION_DENIED`, `FAILED_PRECONDITION` for the last that signs in alone      |
+| `ExpirePassword`                | `NOT_FOUND`, `PERMISSION_DENIED`, `FAILED_PRECONDITION` for an account without a password                                |
 
 Before the first declaration is written, `ReadDeclaration` fails with `NOT_FOUND`, and every call of the other
 services fails with `FAILED_PRECONDITION`. A call of the cryptography service fails with `FAILED_PRECONDITION` when

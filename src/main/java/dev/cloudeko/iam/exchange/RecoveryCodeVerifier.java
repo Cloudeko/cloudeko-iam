@@ -18,7 +18,7 @@ final class RecoveryCodeVerifier extends FactorVerifier<RecoveryCodeAnswer> {
   }
 
   @Override
-  Future<Set<Proof>> check(Tables.Factor factor, RecoveryCodeAnswer answer, byte[] nonce) {
+  Future<Set<Proof>> check(ExchangeRecord exchange, Tables.Factor factor, RecoveryCodeAnswer answer) {
     return factors.verifyRecoveryCode(factor, answer.getCode());
   }
 }

@@ -567,6 +567,31 @@ those.
 
 **Verify:** `ListFactors` no longer gives the factor.
 
+## The password of ... has expired
+
+```text
+FAILED_PRECONDITION: The password of accounts/anne has expired, and the exchange sign-in enrols no new one.
+```
+
+**Cause:** The password is right, but `ExpirePassword` made it expire, and no stage of the exchange enrols a new password.
+
+**Fix:** Start an exchange that takes the password and enrols a new one. See
+[Require a new password](sign-in-with-a-password.md#require-a-new-password).
+
+**Verify:** `ListFactors` gives the password with `expired` as `false`.
+
+## The account ... has no password
+
+```text
+FAILED_PRECONDITION: The account accounts/anne has no password.
+```
+
+**Cause:** `ExpirePassword` of an account that never enrolled a password, or that removed it.
+
+**Fix:** None is needed. The account signs in with a passkey or a linked provider account, which do not expire.
+
+**Verify:** `ListFactors` gives no factor of the kind `PASSWORD`.
+
 ## Internal error
 
 ```text

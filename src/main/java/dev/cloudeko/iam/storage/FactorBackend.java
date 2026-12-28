@@ -46,6 +46,25 @@ public record FactorBackend(Database database) implements ResourceBackend<Tables
   }
 
   /**
+   * Makes the active password of an account expire now.
+   *
+   * @param account the name of the account
+   * @return whether the account has an active password
+   */
+  public Future<Boolean> expirePassword(String account) {
+    return execute(update().set("expire_time", now()).where(and(eq("parent", account), eq("kind",
+        Tables.Factor.Kind.PASSWORD), eq("state", Tables.Factor.State.ACTIVE), isNull("delete_time"))))
+        .map(count -> count > 0);
+  }
+
+  /**
+   * Tells whether the expiry of a factor has passed.
+   */
+  public Future<Boolean> isExpired(Tables.Factor factor) {
+    return exists(query().where(and(eq("uid", factor.getUid()), lte("expire_time", now()))));
+  }
+
+  /**
    * Deletes the rows of factors that were removed, and of pending factors whose purge time passed. A removed factor goes
    * by its delete time being set, not by comparing its purge time with the clock: a database that keeps a time to fewer
    * digits than its clock gives can store a time just after the clock of the next statement.

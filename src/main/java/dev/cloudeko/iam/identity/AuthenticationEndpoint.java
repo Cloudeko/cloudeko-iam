@@ -10,6 +10,7 @@ import dev.cloudeko.iam.authentication.v1.CreateAccountRequest;
 import dev.cloudeko.iam.authentication.v1.DeleteAccountRequest;
 import dev.cloudeko.iam.authentication.v1.DeleteFactorRequest;
 import dev.cloudeko.iam.authentication.v1.EndSessionRequest;
+import dev.cloudeko.iam.authentication.v1.ExpirePasswordRequest;
 import dev.cloudeko.iam.authentication.v1.GetAccountRequest;
 import dev.cloudeko.iam.authentication.v1.GetSessionRequest;
 import dev.cloudeko.iam.authentication.v1.ListFactorsRequest;
@@ -133,9 +134,8 @@ public final class AuthenticationEndpoint extends AuthenticationGrpcService {
   public Future<ListFactorsResponse> listFactors(ListFactorsRequest request) {
     return deployment.schema().compose(schema -> schema.accounts().account(request.getAccount(),
         Subject.parse(request.getSubject()), "viewer")
-        .compose(account -> schema.factors().factors(account.getName())))
-        .map(factors -> ListFactorsResponse.newBuilder().addAllFactors(factors.stream()
-            .filter(FactorService::isActive).map(FactorService::message).toList()).build())
+        .compose(account -> schema.factors().listFactors(account.getName())))
+        .map(factors -> ListFactorsResponse.newBuilder().addAllFactors(factors).build())
         .recover(IamException::fail);
   }
 
@@ -146,6 +146,14 @@ public final class AuthenticationEndpoint extends AuthenticationGrpcService {
         .compose(factor -> schema.accounts().account(factor.getParent(), subject, "admin")),
         subject, "admin", request.getName())
         .compose(allowed -> schema.factors().delete(request.getName())))
+        .map(Empty.getDefaultInstance()).recover(IamException::fail);
+  }
+
+  @Override
+  public Future<Empty> expirePassword(ExpirePasswordRequest request) {
+    return deployment.schema().compose(schema -> schema.accounts().account(request.getAccount(),
+        Subject.parse(request.getSubject()), "admin")
+        .compose(account -> schema.factors().expirePassword(account.getName())))
         .map(Empty.getDefaultInstance()).recover(IamException::fail);
   }
 

@@ -145,6 +145,7 @@ The `resource` of an account is a foreign key to its node.
 | `credential_id` | `TEXT(255)` | A passkey's credential id, or a provider account as `google:1093...`; empty for the others. Indexed                                        |
 | `counter`       | `BIGINT`    | A passkey's signature counter, or the last TOTP step that signed in                                                                        |
 | `user_verified` | `BOOLEAN`   | Whether a passkey verified its user when it was registered                                                                                 |
+| `expire_time`   | `TIMESTAMP` | When a password expires. Null for a password that does not expire, and for the other kinds                                                 |
 
 A pending factor has a `purge_time` of `exchangeLifetime` after its enrolment started.
 

@@ -48,6 +48,20 @@ class PasswordHashTest {
   }
 
   @Test
+  @DisplayName("a hash of the cost of the options is current, and one of any other cost or algorithm is not")
+  void current() {
+    PasswordHash hash = PasswordHash.of("correct horse battery staple", CHEAP);
+
+    assertThat(hash.isCurrent(CHEAP)).isTrue();
+    assertThat(hash.isCurrent(new Argon2Options(CHEAP).setMemory(2048))).isFalse();
+    assertThat(hash.isCurrent(new Argon2Options(CHEAP).setMemory(10_240))).isFalse();
+    assertThat(hash.isCurrent(new Argon2Options(CHEAP).setIterations(2))).isFalse();
+    assertThat(hash.isCurrent(new Argon2Options(CHEAP).setParallelism(2))).isFalse();
+    assertThat(new PasswordHash("$2y$10$abcdefghijklmnopqrstuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu").isCurrent(CHEAP)).isFalse();
+    assertThat(new PasswordHash("").isCurrent(CHEAP)).isFalse();
+  }
+
+  @Test
   @DisplayName("Unicode passwords match exactly")
   void unicode() {
     PasswordHash hash = PasswordHash.of("pässwörd-密码-🔑", CHEAP);

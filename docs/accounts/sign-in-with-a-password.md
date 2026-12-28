@@ -207,6 +207,43 @@ tokens = authentication.refreshSession(RefreshSessionRequest.newBuilder()
 Each refresh token works once. Keep only the newest one: a refresh token that comes back after its trade ends the
 session. Each refresh also extends the idle lifetime of the session.
 
+## Require a new password
+
+1. Declare a sign-in that also enrols a new password:
+
+   ```textproto
+   exchanges {
+     name: "sign-in-and-new-password"
+     input: IDENTIFIER
+     stages { factors: 1 }
+     stages { enrol: PASSWORD }
+     completes: [ACTIVATE_FACTOR, ISSUE_SESSION]
+   }
+   ```
+
+2. Make the password of the account expire. The subject needs `admin` on the account:
+
+   ```java
+   authentication.expirePassword(ExpirePasswordRequest.newBuilder()
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne").setAccount("accounts/anne").build()).await();
+   ```
+
+   The exchange `sign-in` now fails with `FAILED_PRECONDITION` after the right password. The sessions of the account go
+   on. To end each one, call `EndSession`.
+
+3. Before a sign-in, read whether the password has expired. If it has, start `sign-in-and-new-password` instead:
+
+   ```java
+   boolean expired = authentication.listFactors(ListFactorsRequest.newBuilder()
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne").setAccount("accounts/anne").build()).await()
+       .getFactorsList().stream().anyMatch(Factor::getExpired);
+   ```
+
+4. Answer the first stage with the expired password, and the second with the new one. The new password replaces the
+   expired one, and does not expire.
+
+A passkey or a linked provider account still signs in to an account whose password has expired.
+
 ## Verify
 
 `enrolled.getResult().getFactors(0)` is a factor of the kind `PASSWORD` of `accounts/anne`. The sign-in prints the

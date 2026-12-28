@@ -9,7 +9,7 @@ exchanges](about-accounts-and-exchanges.md).
 ## Features
 
 **Passwords and sessions.** Create accounts, add email addresses to them, enrol a password, sign in, trade the access
-token for the principal on each call, and refresh the tokens. See [Sign in with a password](sign-in-with-a-password.md).
+token for the principal on each call, refresh the tokens, and require a new password. See [Sign in with a password](sign-in-with-a-password.md).
 
 **Second factors.** Require a TOTP code from an authenticator app besides the password, and give out recovery codes
 for when the app is lost. See [Add a second factor](add-a-second-factor.md).

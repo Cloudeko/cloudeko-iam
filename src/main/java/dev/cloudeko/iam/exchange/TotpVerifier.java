@@ -18,7 +18,7 @@ final class TotpVerifier extends FactorVerifier<TotpAnswer> {
   }
 
   @Override
-  Future<Set<Proof>> check(Tables.Factor factor, TotpAnswer answer, byte[] nonce) {
+  Future<Set<Proof>> check(ExchangeRecord exchange, Tables.Factor factor, TotpAnswer answer) {
     return factors.verifyTotp(factor, answer.getCode());
   }
 }

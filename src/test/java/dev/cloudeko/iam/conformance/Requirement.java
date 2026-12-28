@@ -69,6 +69,8 @@ public enum Requirement {
   PASSWORD_ACCOUNT("A password of another account does not sign in."),
   PASSWORD_LENGTH("A password has 8 to 128 characters."),
   PASSWORD_REPLACE("A new password replaces the old one."),
+  PASSWORD_EXPIRY("An expired password signs in only with a new one, which does not expire."),
+  PASSWORD_HASH("A right password whose hash is not of the current options is hashed again with them."),
 
   // Second factors
   TOTP_PROVISIONING("A TOTP enrolment gives an otpauth URI with SHA-1, six digits, thirty seconds and its own secret."),

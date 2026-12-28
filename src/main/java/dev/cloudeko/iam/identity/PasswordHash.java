@@ -44,8 +44,17 @@ record PasswordHash(String encoded) {
     RANDOM.nextBytes(salt);
     byte[] hash = derive(password, salt, argon2.getMemory(), argon2.getIterations(), argon2.getParallelism());
     Base64.Encoder encoder = Base64.getEncoder().withoutPadding();
-    return new PasswordHash("$argon2id$v=19$m=" + argon2.getMemory() + ",t=" + argon2.getIterations() + ",p="
-        + argon2.getParallelism() + "$" + encoder.encodeToString(salt) + "$" + encoder.encodeToString(hash));
+    return new PasswordHash(parameters(argon2) + encoder.encodeToString(salt) + "$" + encoder.encodeToString(hash));
+  }
+
+  /**
+   * Tells whether this hash was made with Argon2id at the cost of the options. A hash of another algorithm or cost is
+   * outdated, and a sign-in replaces it.
+   *
+   * @param argon2 the memory, iterations and parallelism that new hashes get
+   */
+  public boolean isCurrent(Argon2Options argon2) {
+    return encoded.startsWith(parameters(argon2));
   }
 
   /**
@@ -77,6 +86,14 @@ record PasswordHash(String encoded) {
     byte[] expected = Base64.getDecoder().decode(parts[5]);
     byte[] actual = derive(password, Base64.getDecoder().decode(parts[4]), memory, iterations, parallelism);
     return MessageDigest.isEqual(expected, actual);
+  }
+
+  /**
+   * Gives the start of a PHC string, up to the salt, which names the algorithm, its version and its cost.
+   */
+  private static String parameters(Argon2Options argon2) {
+    return "$argon2id$v=19$m=" + argon2.getMemory() + ",t=" + argon2.getIterations() + ",p=" + argon2.getParallelism()
+        + "$";
   }
 
   private static byte[] derive(String password, byte[] salt, int memory, int iterations, int parallelism) {

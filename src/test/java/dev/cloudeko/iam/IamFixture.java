@@ -2,7 +2,9 @@ package dev.cloudeko.iam;
 
 import static dev.cloudeko.database.expression.Expression.column;
 import static dev.cloudeko.database.expression.Expression.subtract;
+import static dev.cloudeko.database.filter.Filter.and;
 import static dev.cloudeko.database.filter.Filter.eq;
+import static dev.cloudeko.database.filter.Filter.isNull;
 import static dev.cloudeko.iam.database.RunningDatabase.TIMEOUT;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -11,6 +13,7 @@ import com.google.crypto.tink.KeysetHandle;
 import com.google.crypto.tink.RegistryConfiguration;
 import com.google.crypto.tink.aead.AeadConfig;
 import com.google.crypto.tink.aead.PredefinedAeadParameters;
+import com.google.protobuf.ByteString;
 import dev.cloudeko.data.Backend;
 import dev.cloudeko.data.Database;
 import dev.cloudeko.data.Driver;
@@ -22,10 +25,12 @@ import dev.cloudeko.iam.authentication.v1.AuthenticationGrpcClient;
 import dev.cloudeko.iam.conformance.Transport;
 import dev.cloudeko.iam.crypto.v1.CryptographyGrpcClient;
 import dev.cloudeko.iam.database.RunningDatabase;
+import dev.cloudeko.iam.schema.authentication.v1.Tables;
 import dev.cloudeko.iam.schema.v1.SchemaGrpcClient;
 import dev.cloudeko.iam.schema.v1.WriteDeclarationRequest;
 import dev.cloudeko.iam.storage.DeclarationBackend;
 import dev.cloudeko.iam.storage.ExchangeBackend;
+import dev.cloudeko.iam.storage.FactorBackend;
 import dev.cloudeko.iam.storage.KeyBackend;
 import dev.cloudeko.iam.storage.SessionBackend;
 import dev.cloudeko.openfga.OpenFgaService;
@@ -144,10 +149,10 @@ public final class IamFixture implements AutoCloseable {
   }
 
   /**
-   * Makes a session, an exchange or a key older, as if the time went on: it moves the times of its row back. The
-   * database is Cloudeko IAM's clock, so a test changes the rows, not the time.
+   * Makes a session, an exchange, a key or the password of an account older, as if the time went on: it moves the times
+   * of its row back. The database is Cloudeko IAM's clock, so a test changes the rows, not the time.
    *
-   * @param name the name of the session, exchange or key
+   * @param name the name of the session, exchange, key or account
    * @param by how much older
    */
   public void older(String name, Duration by) throws Exception {
@@ -158,6 +163,8 @@ public final class IamFixture implements AutoCloseable {
           "nonce_expire_time");
     } else if (name.startsWith("keys/")) {
       older(new KeyBackend(rows), eq("name", name), by, "create_time", "next_rotation_time");
+    } else if (name.startsWith("accounts/")) {
+      older(new FactorBackend(rows), activePassword(name), by, "expire_time");
     } else {
       throw new IllegalArgumentException("Iam keeps no times of " + name);
     }
@@ -168,6 +175,29 @@ public final class IamFixture implements AutoCloseable {
    */
   public void olderDeclaration(String id, Duration by) throws Exception {
     older(new DeclarationBackend(rows), eq("id", id), by, "create_time");
+  }
+
+  /**
+   * Gives the stored hash of the password of an account, as a PHC string.
+   */
+  public String passwordHash(String account) throws Exception {
+    FactorBackend factors = new FactorBackend(rows);
+    return factors.list(factors.query().where(activePassword(account))).await(TIMEOUT).getFirst().getSecret()
+        .toStringUtf8();
+  }
+
+  /**
+   * Writes a hash over that of the password of an account.
+   */
+  public void storePasswordHash(String account, String encoded) throws Exception {
+    FactorBackend factors = new FactorBackend(rows);
+    factors.execute(factors.update().set("secret", ByteString.copyFromUtf8(encoded)).where(activePassword(account)))
+        .await(TIMEOUT);
+  }
+
+  private static Filter activePassword(String account) {
+    return and(eq("parent", account), eq("kind", Tables.Factor.Kind.PASSWORD), eq("state",
+        Tables.Factor.State.ACTIVE), isNull("delete_time"));
   }
 
   /**

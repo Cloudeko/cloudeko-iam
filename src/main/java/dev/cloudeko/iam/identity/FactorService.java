@@ -36,7 +36,9 @@ import java.util.UUID;
  * pending factor that no exchange activates is purged after the lifetime of exchanges.
  *
  * <p>
- * A password is kept as its Argon2id hash, with the Argon2id options of authentication. A TOTP secret is encrypted with
+ * A password is kept as its Argon2id hash, with the Argon2id options of authentication. When those options changed since
+ * the hash was made, a right password replaces it with a hash of the current ones. A password can expire, and an
+ * exchange then takes it only when it also enrols a new one. A TOTP secret is encrypted with
  * the encryption key of the options, with the factor's name as the associated data, and its counter is the last time
  * step that a code matched, so a code works once. A passkey keeps its WebAuthn credential, its id, its signature
  * counter, and whether its authenticator verifies the user. Recovery codes are ten codes that each work once in place
@@ -87,6 +89,20 @@ public final class FactorService {
    */
   public Future<List<Tables.Factor>> activeFactors(String account, Tables.Factor.Kind kind) {
     return factors(account).map(rows -> rows.stream().filter(row -> row.getKind() == kind && isActive(row)).toList());
+  }
+
+  /**
+   * Lists the active factors of an account as the authentication service gives them out.
+   *
+   * @param account the name of the account
+   * @return the factors, by name, without their secrets
+   */
+  public Future<List<dev.cloudeko.iam.authentication.v1.Factor>> listFactors(String account) {
+    return factors(account).compose(rows -> {
+      List<Future<dev.cloudeko.iam.authentication.v1.Factor>> messages = rows.stream().filter(FactorService::isActive)
+          .map(row -> isExpired(row).map(expired -> message(row).toBuilder().setExpired(expired).build())).toList();
+      return Future.all(messages).map(all -> messages.stream().map(Future::result).toList());
+    });
   }
 
   /**
@@ -259,6 +275,28 @@ public final class FactorService {
   }
 
   /**
+   * Makes the password of an account expire now, by the clock of the database. A new password replaces it, and does not
+   * expire.
+   *
+   * @param account the name of the account
+   * @return a future that completes once the password is expired, or a failure with {@code FAILED_PRECONDITION} when
+   * the account has no active password
+   */
+  public Future<Void> expirePassword(String account) {
+    return factors.expirePassword(account).compose(expired -> expired
+        ? Future.succeededFuture()
+        : Future.failedFuture(new IamException(GrpcStatus.FAILED_PRECONDITION, "The account " + account
+            + " has no password.")));
+  }
+
+  /**
+   * Tells whether a factor has expired, by the clock of the database. Only a password expires.
+   */
+  public Future<Boolean> isExpired(Tables.Factor factor) {
+    return factor.hasExpireTime() ? factors.isExpired(factor) : Future.succeededFuture(false);
+  }
+
+  /**
    * Deletes the rows of factors whose purge time passed: those removed or replaced, and those pending for longer than
    * the lifetime of exchanges.
    *
@@ -269,14 +307,21 @@ public final class FactorService {
   }
 
   /**
-   * Verifies a password, hashing it off the event loop with the parameters of the stored hash.
+   * Verifies a password, hashing it off the event loop with the parameters of the stored hash. When the options of
+   * Argon2id changed since, a right password is hashed again with the current ones, and the new hash replaces the
+   * stored one.
    *
    * @return {@link Proof#KNOWLEDGE} when the password is the factor's, or nothing
    */
   public Future<Set<Proof>> verifyPassword(Tables.Factor factor, String password) {
     PasswordHash hash = new PasswordHash(factor.getSecret().toString(StandardCharsets.UTF_8));
-    return vertx.executeBlocking(() -> hash.matches(password)).map(right -> right ? Set.of(Proof.KNOWLEDGE)
-        : Set.of());
+    return vertx.executeBlocking(() -> hash.matches(password)).compose(right -> {
+      if (!right) {
+        return Future.succeededFuture(Set.of());
+      }
+      return hash.isCurrent(options.getArgon2Options()) ? Future.succeededFuture(Set.of(Proof.KNOWLEDGE))
+          : replaceHash(factor, password).map(Set.of(Proof.KNOWLEDGE));
+    });
   }
 
   /**
@@ -442,6 +487,19 @@ public final class FactorService {
 
   private Future<Tables.Factor> change(Tables.Factor.Builder changed) {
     return factors.update(changed.build(), changed.getUid(), changed.getRevision(), changed.getName());
+  }
+
+  /**
+   * Replaces the hash of a password with one of the current options. It keeps the stored hash when another change of the
+   * factor came first, such as a new password.
+   */
+  private Future<Void> replaceHash(Tables.Factor factor, String password) {
+    return vertx.executeBlocking(() -> PasswordHash.of(password, options.getArgon2Options()))
+        .compose(hash -> change(factor.toBuilder().setSecret(ByteString.copyFrom(hash.encoded(), StandardCharsets.UTF_8))))
+        .<Void> mapEmpty()
+        .recover(failure -> failure instanceof IamException refusal && refusal.status() == GrpcStatus.ABORTED
+            ? Future.succeededFuture()
+            : Future.failedFuture(failure));
   }
 
   private Future<Tables.Factor> enrol(String account, String id, Tables.Factor.Builder row) {

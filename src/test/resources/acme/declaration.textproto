@@ -367,6 +367,13 @@ identifier_kinds {
 
 exchanges { name: "sign-in" input: IDENTIFIER stages { factors: 1 } completes: ISSUE_SESSION }
 exchanges { name: "sign-in-with-two-factors" input: IDENTIFIER stages { factors: 2 } completes: ISSUE_SESSION }
+exchanges {
+  name: "sign-in-and-new-password"
+  input: IDENTIFIER
+  stages { factors: 1 }
+  stages { enrol: PASSWORD }
+  completes: [ACTIVATE_FACTOR, ISSUE_SESSION]
+}
 exchanges { name: "verify" input: SUBJECT_IDENTIFIER stages { identifier: true } completes: MARK_VERIFIED }
 exchanges {
   name: "recover"
