@@ -570,13 +570,26 @@ those.
 ## The password of ... has expired
 
 ```text
-FAILED_PRECONDITION: The password of accounts/anne has expired, and the exchange sign-in enrols no new one.
+FAILED_PRECONDITION: The password of accounts/anne has expired, and the exchange sign-in activates no new one.
 ```
 
-**Cause:** The password is right, but `ExpirePassword` made it expire, and no stage of the exchange enrols a new password.
+**Cause:** The password is right, but `ExpirePassword` made it expire. No stage of the exchange enrols a new password, or
+the exchange does not complete with `ACTIVATE_FACTOR`.
 
-**Fix:** Start an exchange that takes the password and enrols a new one. See
+**Fix:** Start an exchange that takes the password, and enrols and activates a new one. See
 [Require a new password](sign-in-with-a-password.md#require-a-new-password).
+
+**Verify:** `ListFactors` gives the password with `expired` as `false`.
+
+## The new password of ... is the one that has expired
+
+```text
+INVALID_ARGUMENT: The new password of accounts/anne is the one that has expired.
+```
+
+**Cause:** The answer to the enrolment is the password that `ExpirePassword` made expire.
+
+**Fix:** Ask the person for another password, and answer the same exchange again.
 
 **Verify:** `ListFactors` gives the password with `expired` as `false`.
 

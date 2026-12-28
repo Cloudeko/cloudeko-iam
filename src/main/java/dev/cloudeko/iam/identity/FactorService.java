@@ -100,7 +100,9 @@ public final class FactorService {
   public Future<List<dev.cloudeko.iam.authentication.v1.Factor>> listFactors(String account) {
     return factors(account).compose(rows -> {
       List<Future<dev.cloudeko.iam.authentication.v1.Factor>> messages = rows.stream().filter(FactorService::isActive)
-          .map(row -> isExpired(row).map(expired -> message(row).toBuilder().setExpired(expired).build())).toList();
+          .map(row -> (row.hasExpireTime() ? isExpired(row) : Future.succeededFuture(false))
+              .map(expired -> message(row).toBuilder().setExpired(expired).build()))
+          .toList();
       return Future.all(messages).map(all -> messages.stream().map(Future::result).toList());
     });
   }
@@ -122,10 +124,19 @@ public final class FactorService {
    * @param account the name of the account
    * @param password the password, as the person typed it
    * @return the factor, or a failure with {@code INVALID_ARGUMENT} for a password of fewer than 8 or more than 128
-   * characters
+   * characters, or for the expired password that it would replace
    */
   public Future<Tables.Factor> enrolPassword(String account, String password) {
-    return vertx.executeBlocking(() -> PasswordHash.of(password, options.getArgon2Options()))
+    return activeFactors(account, Tables.Factor.Kind.PASSWORD).compose(active -> active.isEmpty()
+        ? Future.succeededFuture(false)
+        : isExpired(active.getFirst()).compose(expired -> expired
+            ? vertx.executeBlocking(() -> new PasswordHash(active.getFirst().getSecret().toString(
+                StandardCharsets.UTF_8)).matches(password))
+            : Future.succeededFuture(false)))
+        .compose(repeated -> repeated
+            ? Future.failedFuture(new IamException(GrpcStatus.INVALID_ARGUMENT, "The new password of " + account
+                + " is the one that has expired."))
+            : vertx.executeBlocking(() -> PasswordHash.of(password, options.getArgon2Options())))
         .compose(hash -> enrol(account, UUID.randomUUID().toString(), Tables.Factor.newBuilder()
             .setKind(Tables.Factor.Kind.PASSWORD)
             .setSecret(ByteString.copyFrom(hash.encoded(), StandardCharsets.UTF_8))));
@@ -290,10 +301,11 @@ public final class FactorService {
   }
 
   /**
-   * Tells whether a factor has expired, by the clock of the database. Only a password expires.
+   * Tells whether a factor has expired by now, as the database has it. The row that a caller read before may be older.
+   * Only a password expires.
    */
   public Future<Boolean> isExpired(Tables.Factor factor) {
-    return factor.hasExpireTime() ? factors.isExpired(factor) : Future.succeededFuture(false);
+    return factors.isExpired(factor);
   }
 
   /**

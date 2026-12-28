@@ -240,7 +240,7 @@ session. Each refresh also extends the idle lifetime of the session.
    ```
 
 4. Answer the first stage with the expired password, and the second with the new one. The new password replaces the
-   expired one, and does not expire.
+   expired one, and does not expire. The expired password as the new one fails with `INVALID_ARGUMENT`.
 
 A passkey or a linked provider account still signs in to an account whose password has expired.
 

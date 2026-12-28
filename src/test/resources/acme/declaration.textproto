@@ -374,6 +374,13 @@ exchanges {
   stages { enrol: PASSWORD }
   completes: [ACTIVATE_FACTOR, ISSUE_SESSION]
 }
+exchanges {
+  name: "sign-in-and-pending-password"
+  input: IDENTIFIER
+  stages { factors: 1 }
+  stages { enrol: PASSWORD }
+  completes: ISSUE_SESSION
+}
 exchanges { name: "verify" input: SUBJECT_IDENTIFIER stages { identifier: true } completes: MARK_VERIFIED }
 exchanges {
   name: "recover"

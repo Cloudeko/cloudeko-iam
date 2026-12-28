@@ -40,7 +40,7 @@ service Authentication {
   rpc DeleteFactor(DeleteFactorRequest) returns (google.protobuf.Empty);
 
   // Makes the password of an account expire now. From then on, an exchange takes the password only when it also enrols
-  // a new one, which replaces it and does not expire. The sessions of the account go on. An account without a password
+  // and activates another one, which replaces it and does not expire. The sessions of the account go on. An account without a password
   // fails with FAILED_PRECONDITION.
   rpc ExpirePassword(ExpirePasswordRequest) returns (google.protobuf.Empty);
 

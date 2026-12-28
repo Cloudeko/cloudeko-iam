@@ -21,6 +21,7 @@ public final class PasswordPlan implements Plan {
         PasswordStorageFailure::new, WrongPasswordRetry::new, PasswordGuessing::new, UnknownAddress::new,
         PasswordOfOtherAccount::new, PasswordLength::new, PasswordReplacement::new, WrongAnswersAtOnce::new,
         PasswordExpiry::new, PasswordExpiryReplacement::new, PasswordExpiryDate::new, PasswordExpiryPermission::new,
-        PasswordExpiryWithoutPassword::new, PasswordHashUpgrade::new, PasswordHashUpgradesAtOnce::new);
+        PasswordExpiryWithoutPassword::new, PasswordExpiryWithoutActivation::new, PasswordExpiryRepetition::new,
+        PasswordHashUpgrade::new, PasswordHashUpgradesAtOnce::new);
   }
 }
