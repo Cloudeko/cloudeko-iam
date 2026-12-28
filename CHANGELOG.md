@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.3...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* a password can expire, and an outdated hash is replaced at sign-in ([bcf6184](https://github.com/Cloudeko/cloudeko-iam/commit/bcf6184347b726453772c1d01d30a91aecd73bff))
+
+
+### Fixes
+
+* an expired password signs in only with a different one that is activated ([4eb626c](https://github.com/Cloudeko/cloudeko-iam/commit/4eb626ceb4e85d0333dc49479093f454b07904b4))
+
 ## [0.1.3](https://github.com/Cloudeko/cloudeko-iam/compare/v0.1.2...v0.1.3) (2026-12-24)
 
 
