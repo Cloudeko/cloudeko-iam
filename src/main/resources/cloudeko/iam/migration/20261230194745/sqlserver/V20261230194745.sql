@@ -69,7 +69,7 @@ DECLARE @iam_schema_32 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name
 identifiers hold one value; the identifier''s own name while it is not verified, so that any account can add a value
 without learning or blocking whether another holds it.', @level0type = N'SCHEMA', @level0name = @iam_schema_32, @level1type = N'TABLE', @level1name = N'iam_identifier', @level2type = N'COLUMN', @level2name = N'claim';
 
-CREATE TABLE [iam_factor] ([uid] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [df_iam_factor_uid] DEFAULT NEWID(), [name] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL, [parent] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NULL, [display_name] NVARCHAR(255) NULL, [labels] NVARCHAR(MAX) NOT NULL CONSTRAINT [df_iam_factor_labels] DEFAULT N'{}', [revision] BIGINT NOT NULL CONSTRAINT [df_iam_factor_revision] DEFAULT 1, [create_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_factor_create_time] DEFAULT SYSUTCDATETIME(), [update_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_factor_update_time] DEFAULT SYSUTCDATETIME(), [delete_time] DATETIME2(6) NULL, [purge_time] DATETIME2(6) NULL, [kind] NVARCHAR(63) NOT NULL, [state] NVARCHAR(63) NOT NULL, [secret] VARBINARY(MAX) NOT NULL, [credential_id] NVARCHAR(255) NOT NULL, [counter] BIGINT NOT NULL, [user_verified] BIT NOT NULL, CONSTRAINT [pk_iam_factor] PRIMARY KEY ([uid]), CONSTRAINT [ck_iam_factor_kind] CHECK (([kind] IN (N'KIND_UNSPECIFIED', N'PASSWORD', N'TOTP', N'PASSKEY', N'RECOVERY_CODES', N'PROVIDER'))), CONSTRAINT [ck_iam_factor_state] CHECK (([state] IN (N'STATE_UNSPECIFIED', N'PENDING', N'ACTIVE'))));
+CREATE TABLE [iam_factor] ([uid] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [df_iam_factor_uid] DEFAULT NEWID(), [name] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL, [parent] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NULL, [display_name] NVARCHAR(255) NULL, [labels] NVARCHAR(MAX) NOT NULL CONSTRAINT [df_iam_factor_labels] DEFAULT N'{}', [revision] BIGINT NOT NULL CONSTRAINT [df_iam_factor_revision] DEFAULT 1, [create_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_factor_create_time] DEFAULT SYSUTCDATETIME(), [update_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_factor_update_time] DEFAULT SYSUTCDATETIME(), [delete_time] DATETIME2(6) NULL, [purge_time] DATETIME2(6) NULL, [kind] NVARCHAR(63) NOT NULL, [state] NVARCHAR(63) NOT NULL, [secret] VARBINARY(MAX) NOT NULL, [credential_id] NVARCHAR(255) NOT NULL, [counter] BIGINT NOT NULL, [user_verified] BIT NOT NULL, [expire_time] DATETIME2(6) NULL, CONSTRAINT [pk_iam_factor] PRIMARY KEY ([uid]), CONSTRAINT [ck_iam_factor_kind] CHECK (([kind] IN (N'KIND_UNSPECIFIED', N'PASSWORD', N'TOTP', N'PASSKEY', N'RECOVERY_CODES', N'PROVIDER'))), CONSTRAINT [ck_iam_factor_state] CHECK (([state] IN (N'STATE_UNSPECIFIED', N'PENDING', N'ACTIVE'))));
 
 CREATE UNIQUE INDEX [ux_iam_factor_name] ON [iam_factor] ([name]);
 
@@ -91,77 +91,78 @@ DECLARE @iam_schema_41 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name
 
 DECLARE @iam_schema_42 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'Whether a passkey verified its user when it was registered.', @level0type = N'SCHEMA', @level0name = @iam_schema_42, @level1type = N'TABLE', @level1name = N'iam_factor', @level2type = N'COLUMN', @level2name = N'user_verified';
 
+DECLARE @iam_schema_43 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'When a password expires. An exchange takes an expired password only when it also enrols a new one. Null for a
+password that does not expire, and for the other kinds.', @level0type = N'SCHEMA', @level0name = @iam_schema_43, @level1type = N'TABLE', @level1name = N'iam_factor', @level2type = N'COLUMN', @level2name = N'expire_time';
+
 CREATE TABLE [iam_session] ([uid] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [df_iam_session_uid] DEFAULT NEWID(), [name] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL, [parent] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NULL, [display_name] NVARCHAR(255) NULL, [labels] NVARCHAR(MAX) NOT NULL CONSTRAINT [df_iam_session_labels] DEFAULT N'{}', [revision] BIGINT NOT NULL CONSTRAINT [df_iam_session_revision] DEFAULT 1, [create_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_session_create_time] DEFAULT SYSUTCDATETIME(), [update_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_session_update_time] DEFAULT SYSUTCDATETIME(), [delete_time] DATETIME2(6) NULL, [purge_time] DATETIME2(6) NULL, [expire_time] DATETIME2(6) NOT NULL, [idle_expire_time] DATETIME2(6) NOT NULL, CONSTRAINT [pk_iam_session] PRIMARY KEY ([uid]));
 
 CREATE UNIQUE INDEX [ux_iam_session_name] ON [iam_session] ([name]);
 
 CREATE INDEX [ix_iam_session_parent] ON [iam_session] ([parent]);
 
-DECLARE @iam_schema_46 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A session of an account: the resource iam.cloudeko.dev/Session, under its account.', @level0type = N'SCHEMA', @level0name = @iam_schema_46, @level1type = N'TABLE', @level1name = N'iam_session';
+DECLARE @iam_schema_47 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A session of an account: the resource iam.cloudeko.dev/Session, under its account.', @level0type = N'SCHEMA', @level0name = @iam_schema_47, @level1type = N'TABLE', @level1name = N'iam_session';
 
 CREATE TABLE [iam_provider_link] ([factor] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL, [provider] NVARCHAR(63) NOT NULL, [account_id] NVARCHAR(255) NOT NULL, CONSTRAINT [pk_iam_provider_link] PRIMARY KEY ([factor]));
 
 CREATE UNIQUE INDEX [ux_iam_provider_link_provider_account_id] ON [iam_provider_link] ([provider], [account_id]);
 
-DECLARE @iam_schema_49 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account at a provider that a factor of the kind PROVIDER links. The provider and the id are unique together, so
-that no account at a provider is linked to two accounts. It goes with its factor.', @level0type = N'SCHEMA', @level0name = @iam_schema_49, @level1type = N'TABLE', @level1name = N'iam_provider_link';
+DECLARE @iam_schema_50 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account at a provider that a factor of the kind PROVIDER links. The provider and the id are unique together, so
+that no account at a provider is linked to two accounts. It goes with its factor.', @level0type = N'SCHEMA', @level0name = @iam_schema_50, @level1type = N'TABLE', @level1name = N'iam_provider_link';
 
-DECLARE @iam_schema_50 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The factor.', @level0type = N'SCHEMA', @level0name = @iam_schema_50, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'factor';
+DECLARE @iam_schema_51 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The factor.', @level0type = N'SCHEMA', @level0name = @iam_schema_51, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'factor';
 
-DECLARE @iam_schema_51 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The name of the provider in the options, such as google.', @level0type = N'SCHEMA', @level0name = @iam_schema_51, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'provider';
+DECLARE @iam_schema_52 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The name of the provider in the options, such as google.', @level0type = N'SCHEMA', @level0name = @iam_schema_52, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'provider';
 
-DECLARE @iam_schema_52 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the account at the provider.', @level0type = N'SCHEMA', @level0name = @iam_schema_52, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'account_id';
+DECLARE @iam_schema_53 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the account at the provider.', @level0type = N'SCHEMA', @level0name = @iam_schema_53, @level1type = N'TABLE', @level1name = N'iam_provider_link', @level2type = N'COLUMN', @level2name = N'account_id';
 
 CREATE TABLE [iam_refresh_token] ([id] NVARCHAR(36) NOT NULL, [session] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL, [mac] VARBINARY(MAX) NOT NULL, [create_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_refresh_token_create_time] DEFAULT SYSUTCDATETIME(), [use_time] DATETIME2(6) NULL, CONSTRAINT [pk_iam_refresh_token] PRIMARY KEY ([id]));
 
 CREATE INDEX [ix_iam_refresh_token_session] ON [iam_refresh_token] ([session]);
 
-DECLARE @iam_schema_55 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A refresh token of a session. A refresh trades it for the next, so a token works once; one that comes back after its
-trade ends its session. It goes with its session.', @level0type = N'SCHEMA', @level0name = @iam_schema_55, @level1type = N'TABLE', @level1name = N'iam_refresh_token';
+DECLARE @iam_schema_56 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A refresh token of a session. A refresh trades it for the next, so a token works once; one that comes back after its
+trade ends its session. It goes with its session.', @level0type = N'SCHEMA', @level0name = @iam_schema_56, @level1type = N'TABLE', @level1name = N'iam_refresh_token';
 
-DECLARE @iam_schema_56 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the token, before the dot in the token.', @level0type = N'SCHEMA', @level0name = @iam_schema_56, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'id';
+DECLARE @iam_schema_57 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the token, before the dot in the token.', @level0type = N'SCHEMA', @level0name = @iam_schema_57, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'id';
 
-DECLARE @iam_schema_57 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The session.', @level0type = N'SCHEMA', @level0name = @iam_schema_57, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'session';
+DECLARE @iam_schema_58 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The session.', @level0type = N'SCHEMA', @level0name = @iam_schema_58, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'session';
 
-DECLARE @iam_schema_58 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The MAC of the token''s secret, which the MAC key of the options signs.', @level0type = N'SCHEMA', @level0name = @iam_schema_58, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'mac';
+DECLARE @iam_schema_59 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The MAC of the token''s secret, which the MAC key of the options signs.', @level0type = N'SCHEMA', @level0name = @iam_schema_59, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'mac';
 
-DECLARE @iam_schema_59 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'When a refresh traded the token for the next; unset while it works.', @level0type = N'SCHEMA', @level0name = @iam_schema_59, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'use_time';
+DECLARE @iam_schema_60 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'When a refresh traded the token for the next; unset while it works.', @level0type = N'SCHEMA', @level0name = @iam_schema_60, @level1type = N'TABLE', @level1name = N'iam_refresh_token', @level2type = N'COLUMN', @level2name = N'use_time';
 
 CREATE TABLE [iam_exchange] ([id] NVARCHAR(36) NOT NULL, [definition] NVARCHAR(63) NOT NULL, [account] NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NULL, [identifier] NVARCHAR(255) NULL, [revision] BIGINT NOT NULL, [stage] INT NOT NULL, [proofs] NVARCHAR(MAX) NOT NULL, [answers] INT NOT NULL, [expire_time] DATETIME2(6) NOT NULL, [nonce] VARBINARY(MAX) NULL, [nonce_expire_time] DATETIME2(6) NULL, [state] NVARCHAR(MAX) NOT NULL, [factor] NVARCHAR(255) NULL, [request_id] NVARCHAR(64) NULL, [response] VARBINARY(MAX) NULL, [done] BIT NOT NULL, [provider_account] VARBINARY(MAX) NULL, CONSTRAINT [pk_iam_exchange] PRIMARY KEY ([id]));
 
-DECLARE @iam_schema_61 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'An exchange in progress. It is not a resource: only the Authentication service reads and writes it.', @level0type = N'SCHEMA', @level0name = @iam_schema_61, @level1type = N'TABLE', @level1name = N'iam_exchange';
+DECLARE @iam_schema_62 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'An exchange in progress. It is not a resource: only the Authentication service reads and writes it.', @level0type = N'SCHEMA', @level0name = @iam_schema_62, @level1type = N'TABLE', @level1name = N'iam_exchange';
 
-DECLARE @iam_schema_62 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account; unset for an exchange that names no account that exists.', @level0type = N'SCHEMA', @level0name = @iam_schema_62, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'account';
+DECLARE @iam_schema_63 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account; unset for an exchange that names no account that exists.', @level0type = N'SCHEMA', @level0name = @iam_schema_63, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'account';
 
-DECLARE @iam_schema_63 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The identifier that the exchange started with, if any.', @level0type = N'SCHEMA', @level0name = @iam_schema_63, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'identifier';
+DECLARE @iam_schema_64 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The identifier that the exchange started with, if any.', @level0type = N'SCHEMA', @level0name = @iam_schema_64, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'identifier';
 
-DECLARE @iam_schema_64 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The stage of the definition that the exchange is in.', @level0type = N'SCHEMA', @level0name = @iam_schema_64, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'stage';
+DECLARE @iam_schema_65 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The stage of the definition that the exchange is in.', @level0type = N'SCHEMA', @level0name = @iam_schema_65, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'stage';
 
-DECLARE @iam_schema_65 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'What the answers of the stage have proven, as JSON.', @level0type = N'SCHEMA', @level0name = @iam_schema_65, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'proofs';
+DECLARE @iam_schema_66 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'What the answers of the stage have proven, as JSON.', @level0type = N'SCHEMA', @level0name = @iam_schema_66, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'proofs';
 
-DECLARE @iam_schema_66 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The random nonce of the stage, which a passkey answer signs, and when it, and what the verifiers keep with it, stop
-working.', @level0type = N'SCHEMA', @level0name = @iam_schema_66, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'nonce';
+DECLARE @iam_schema_67 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The random nonce of the stage, which a passkey answer signs, and when it, and what the verifiers keep with it, stop
+working.', @level0type = N'SCHEMA', @level0name = @iam_schema_67, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'nonce';
 
-DECLARE @iam_schema_67 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'What the verifiers keep for the stage, such as the MAC of the code that was sent, as JSON by the name of the
-answer.', @level0type = N'SCHEMA', @level0name = @iam_schema_67, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'state';
+DECLARE @iam_schema_68 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'What the verifiers keep for the stage, such as the MAC of the code that was sent, as JSON by the name of the
+answer.', @level0type = N'SCHEMA', @level0name = @iam_schema_68, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'state';
 
-DECLARE @iam_schema_68 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The factor that the exchange enrolls, if any.', @level0type = N'SCHEMA', @level0name = @iam_schema_68, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'factor';
+DECLARE @iam_schema_69 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The factor that the exchange enrolls, if any.', @level0type = N'SCHEMA', @level0name = @iam_schema_69, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'factor';
 
-DECLARE @iam_schema_69 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the last answer''s request, and the exchange that it returned.', @level0type = N'SCHEMA', @level0name = @iam_schema_69, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'request_id';
+DECLARE @iam_schema_70 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The id of the last answer''s request, and the exchange that it returned.', @level0type = N'SCHEMA', @level0name = @iam_schema_70, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'request_id';
 
-DECLARE @iam_schema_70 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'Whether the exchange is done; a done exchange takes no answers.', @level0type = N'SCHEMA', @level0name = @iam_schema_70, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'done';
+DECLARE @iam_schema_71 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'Whether the exchange is done; a done exchange takes no answers.', @level0type = N'SCHEMA', @level0name = @iam_schema_71, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'done';
 
-DECLARE @iam_schema_71 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account at a provider that the exchange creates an account for, as a ProviderAccount.', @level0type = N'SCHEMA', @level0name = @iam_schema_71, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'provider_account';
+DECLARE @iam_schema_72 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The account at a provider that the exchange creates an account for, as a ProviderAccount.', @level0type = N'SCHEMA', @level0name = @iam_schema_72, @level1type = N'TABLE', @level1name = N'iam_exchange', @level2type = N'COLUMN', @level2name = N'provider_account';
 
 CREATE TABLE [iam_declaration] ([id] NVARCHAR(36) NOT NULL, [declaration] VARBINARY(MAX) NOT NULL, [store_id] NVARCHAR(26) NOT NULL, [model_id] NVARCHAR(26) NOT NULL, [create_time] DATETIME2(6) NOT NULL CONSTRAINT [df_iam_declaration_create_time] DEFAULT SYSUTCDATETIME(), [previous_id] NVARCHAR(36) NOT NULL, CONSTRAINT [pk_iam_declaration] PRIMARY KEY ([id]));
 
-CREATE INDEX [ix_iam_declaration_create_time] ON [iam_declaration] ([create_time]);
-
 CREATE UNIQUE INDEX [ux_iam_declaration_previous_id] ON [iam_declaration] ([previous_id]);
 
-DECLARE @iam_schema_75 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it. The
-latest is the one that every service reads. Each declaration is written on the one that was the latest, and no two
-on the same one, so that of two Cloudeko IAM instances that write at once, one writes again on the declaration of the other.', @level0type = N'SCHEMA', @level0name = @iam_schema_75, @level1type = N'TABLE', @level1name = N'iam_declaration';
+DECLARE @iam_schema_75 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it.
+Each declaration is written on the one that was the latest, and no two on the same one. The latest is the one that no
+other is written on, and every service reads it.', @level0type = N'SCHEMA', @level0name = @iam_schema_75, @level1type = N'TABLE', @level1name = N'iam_declaration';
 
 DECLARE @iam_schema_76 sysname = SCHEMA_NAME() EXEC sp_addextendedproperty @name = N'MS_Description', @value = N'The cloudeko.iam.schema.v1.Declaration, serialized.', @level0type = N'SCHEMA', @level0name = @iam_schema_76, @level1type = N'TABLE', @level1name = N'iam_declaration', @level2type = N'COLUMN', @level2name = N'declaration';
 

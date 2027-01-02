@@ -8,16 +8,13 @@ option java_multiple_files = false;
 option java_outer_classname = "Tables";
 option java_package = "dev.cloudeko.iam.schema.declaration.v1";
 
-// A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it. The
-// latest is the one that every service reads. Each declaration is written on the one that was the latest, and no two
-// on the same one, so that of two Cloudeko IAM instances that write at once, one writes again on the declaration of the other.
+// A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it.
+// Each declaration is written on the one that was the latest, and no two on the same one. The latest is the one that no
+// other is written on, and every service reads it.
 message Declaration {
   option (cloudeko.schema.v1.table) = {
     name: "iam_declaration"
-    index: [
-      { fields: ["create_time"] },
-      { fields: ["previous_id"] unique: true }
-    ]
+    index: [{ fields: ["previous_id"] unique: true }]
   };
 
   string id = 1 [(cloudeko.schema.v1.column) = { primary_key: true text: { length: 36 } }];

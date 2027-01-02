@@ -19,6 +19,6 @@ public final class DeclarationPlan implements Plan {
   public List<Supplier<ConformanceModule>> modules() {
     return List.<Supplier<ConformanceModule>> of(LatestDeclaration::new, EarlierDeclaration::new, DeclarationRefusal::new,
         DeclarationWithoutAccount::new, UnknownDeclaration::new, NoDeclaration::new, ResourceReach::new,
-        FirstDeclarationsAtOnce::new);
+        DeclarationAfterClockChange::new, SimultaneousDeclarations::new, SimultaneousFirstDeclarations::new);
   }
 }

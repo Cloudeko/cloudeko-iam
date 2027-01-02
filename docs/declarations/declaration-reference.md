@@ -16,9 +16,8 @@ breaks, with the message in the rule's row. In the messages, `<type>` is the nam
 Neither method takes a subject.
 
 Each declaration is stored on the one that was the latest when it was written, and the first one creates the store of
-grants that every later one uses. Of two Cloudeko IAM instances that write a declaration at once, the second one to store it writes it
-again on the other's. `WriteDeclaration` fails with `ABORTED` when other declarations are stored at the same time at
-each of its three attempts.
+grants that every later one uses. `WriteDeclaration` fails with `ABORTED` when another declaration is written at the
+same time, and the other one becomes the latest.
 
 ## Declaration
 

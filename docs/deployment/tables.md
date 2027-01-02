@@ -68,14 +68,14 @@ indexed.
 
 ## iam_declaration
 
-| Column        | Type        | Description                                                                                                                                       |
-| ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `TEXT(36)`  | The declaration's id, a UUID. The primary key                                                                                                     |
-| `declaration` | `BYTES`     | The serialized `cloudeko.iam.schema.v1.Declaration`                                                                                                     |
-| `store_id`    | `TEXT(26)`  | The OpenFGA store of the grants, the same for every declaration                                                                                   |
-| `model_id`    | `TEXT(26)`  | The authorization model that the declaration wrote to the store                                                                                   |
-| `create_time` | `TIMESTAMP` | When it was written. Indexed; the latest is the one that every service reads                                                                      |
-| `previous_id` | `TEXT(36)`  | The declaration that was the latest when it was written, or empty for the first. Unique, so two writes at once cannot both follow one declaration |
+| Column        | Type        | Description                                                                                                                                            |
+| ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`          | `TEXT(36)`  | The declaration's id, a UUID. The primary key                                                                                                          |
+| `declaration` | `BYTES`     | The serialized `cloudeko.iam.schema.v1.Declaration`                                                                                                    |
+| `store_id`    | `TEXT(26)`  | The OpenFGA store of the grants, the same for every declaration                                                                                        |
+| `model_id`    | `TEXT(26)`  | The authorization model that the declaration wrote to the store                                                                                        |
+| `create_time` | `TIMESTAMP` | When it was written                                                                                                                                    |
+| `previous_id` | `TEXT(36)`  | The declaration that was the latest when it was written, or empty for the first. Unique. The latest declaration is the one that no `previous_id` names |
 
 ## iam_node
 

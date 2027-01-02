@@ -6,8 +6,8 @@ import dev.cloudeko.iam.conformance.Value;
 import java.time.Duration;
 
 /**
- * Makes the last declaration read older, as if the time went on: the database is Cloudeko IAM's clock, so it moves the time
- * of its row back.
+ * Makes the last declaration read older, or newer with a negative duration, as if the clock was changed. The database is
+ * Cloudeko IAM's clock, so it moves the time of its row.
  */
 public record MakeDeclarationOlder(Duration by) implements Condition {
 

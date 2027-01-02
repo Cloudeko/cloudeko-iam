@@ -46,15 +46,11 @@ import java.util.UUID;
  *
  * <p>
  * Each declaration is stored on the one that was the latest, and the database stores no two on the same one. Of two
- * Cloudeko IAM instances that write at once, the one whose row comes second writes its declaration again on the other's, with its
- * store of grants, so that the first declaration creates one store.
+ * declarations that are written at the same time, the one whose row comes second fails.
  */
 public final class Deployment {
 
   private static final int MAX_SCHEMAS = 4;
-
-  /** The attempts of a write, each on the declaration that another Cloudeko IAM stored during the attempt before. */
-  private static final int MAX_ATTEMPTS = 3;
 
   private static final String STORE = "iam";
 
@@ -116,8 +112,8 @@ public final class Deployment {
    * @param declaration the declaration
    * @return the new id of the declaration, or a failure with {@code INVALID_ARGUMENT} for a declaration that breaks a
    * rule, with {@code FAILED_PRECONDITION} for keys without a root key, accounts without {@code iam.cloudeko.dev/Key} or the
-   * options of authentication, or a change of a type whose resources Cloudeko IAM knows, and with {@code ABORTED} when other
-   * declarations are stored at the same time at each attempt
+   * options of authentication, or a change of a type whose resources Cloudeko IAM knows, and with {@code ABORTED} when
+   * another declaration is written at the same time
    */
   public Future<String> write(Declaration declaration) {
     TypeSystem types;
@@ -137,7 +133,7 @@ public final class Deployment {
           + " which need the type " + TypeSystem.KEY + " and the options of authentication; "
           + (keys ? "these lack " + String.join(", ", missing) + "." : "it has no keys.")));
     }
-    return declarations.latest().compose(latest -> write(declaration, types, latest, MAX_ATTEMPTS));
+    return declarations.latest().compose(latest -> write(declaration, types, latest));
   }
 
   /**
@@ -160,17 +156,14 @@ public final class Deployment {
   /**
    * Stores a declaration on the latest one, or as the first: it checks that the resources that Cloudeko IAM knows stay in
    * reach, writes the model to the store of the latest one, or to a new store for the first, and stores the row. When
-   * another Cloudeko IAM stored a declaration on the same latest one, it deletes a store that it created, and writes again
-   * on the last declaration stored since.
+   * another declaration was stored on the same latest one, it deletes a store that it created, and fails.
    *
    * @param declaration the declaration
    * @param types the declaration, compiled
    * @param latest the latest declaration; empty before the first
-   * @param attempts the attempts left
    * @return the new id of the declaration
    */
-  private Future<String> write(Declaration declaration, TypeSystem types, Optional<Tables.Declaration> latest,
-      int attempts) {
+  private Future<String> write(Declaration declaration, TypeSystem types, Optional<Tables.Declaration> latest) {
     String previous = latest.map(Tables.Declaration::getId).orElse("");
     Future<Void> reach = latest.isEmpty() ? Future.succeededFuture()
         : Future.future(promise -> keepsResources(declaration(latest.get()), declaration).onComplete(promise));
@@ -190,26 +183,10 @@ public final class Deployment {
                 Future<Void> deletion = latest.isPresent() ? Future.succeededFuture()
                     : openFga.deleteStore(DeleteStoreRequest.newBuilder().setStoreId(store).build())
                         .<Void> mapEmpty().otherwiseEmpty();
-                if (attempts <= 1) {
-                  return deletion.compose(ignored -> Future.failedFuture(new IamException(GrpcStatus.ABORTED,
-                      "Other declarations were written at the same time as this one; write it again.")));
-                }
-                return deletion.compose(ignored -> lastAfter(previous))
-                    .compose(last -> last.isPresent() ? Future.succeededFuture(last) : declarations.latest())
-                    .compose(last -> write(declaration, types, last, attempts - 1));
+                return deletion.compose(ignored -> Future.failedFuture(new IamException(GrpcStatus.ABORTED,
+                    "Another declaration was written at the same time, so write this one again.")));
               });
         });
-  }
-
-  /**
-   * Reads the last declaration of those stored on another, one on the other.
-   *
-   * @param previous the id of the other declaration; empty for none, to start from the first
-   * @return the declaration that none is stored on yet, or empty when none is stored on the other
-   */
-  private Future<Optional<Tables.Declaration>> lastAfter(String previous) {
-    return declarations.next(previous).compose(next -> next.isEmpty() ? Future.succeededFuture(next)
-        : lastAfter(next.get().getId()).map(last -> last.or(() -> next)));
   }
 
   /**

@@ -1266,6 +1266,16 @@
             "kind" : "comment",
             "text" : "Whether a passkey verified its user when it was registered."
           } ]
+        }, {
+          "id" : "17",
+          "name" : "expire_time",
+          "type" : {
+            "kind" : "timestamp"
+          },
+          "attributes" : [ {
+            "kind" : "comment",
+            "text" : "When a password expires. An exchange takes an expired password only when it also enrols a new one. Null for a\npassword that does not expire, and for the other kinds."
+          } ]
         } ],
         "attributes" : [ {
           "kind" : "primary_key",
@@ -1991,17 +2001,12 @@
           "columns" : [ "id" ]
         }, {
           "kind" : "index",
-          "name" : "ix_iam_declaration_create_time",
-          "columns" : [ "create_time" ],
-          "unique" : false
-        }, {
-          "kind" : "index",
           "name" : "ux_iam_declaration_previous_id",
           "columns" : [ "previous_id" ],
           "unique" : true
         }, {
           "kind" : "comment",
-          "text" : "A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it. The\nlatest is the one that every service reads. Each declaration is written on the one that was the latest, and no two\non the same one, so that of two Cloudeko IAM instances that write at once, one writes again on the declaration of the other."
+          "text" : "A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it.\nEach declaration is written on the one that was the latest, and no two on the same one. The latest is the one that no\nother is written on, and every service reads it."
         } ]
       }, {
         "id" : "cloudeko.iam.declaration.Node",
@@ -2110,5 +2115,5 @@
       } ]
     } ]
   },
-  "storageHash" : "47bae122fc105775"
+  "storageHash" : "acdc3844b9e4f0f6"
 }

@@ -43,7 +43,8 @@ ALTER TABLE `iam_identifier` COMMENT = 'An identifier of an account: the resourc
 
 CREATE TABLE `iam_factor` (`uid` UUID NOT NULL DEFAULT (UUID()), `name` VARCHAR(255) COLLATE utf8mb4_bin NOT NULL, `parent` VARCHAR(255) COLLATE utf8mb4_bin NULL, `display_name` VARCHAR(255) NULL, `labels` JSON NOT NULL DEFAULT '{}', `revision` BIGINT NOT NULL DEFAULT 1, `create_time` DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)), `update_time` DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)), `delete_time` DATETIME(6) NULL, `purge_time` DATETIME(6) NULL, `kind` ENUM('KIND_UNSPECIFIED', 'PASSWORD', 'TOTP', 'PASSKEY', 'RECOVERY_CODES', 'PROVIDER') NOT NULL, `state` ENUM('STATE_UNSPECIFIED', 'PENDING', 'ACTIVE') NOT NULL COMMENT 'PENDING while it is enrolled, then ACTIVE.', `secret` LONGBLOB NOT NULL COMMENT 'The password''s Argon2id hash, the TOTP secret encrypted, the passkey''s credential, the recovery codes'' MACs, or the
 provider account as its sign-in proved it.', `credential_id` VARCHAR(255) NOT NULL COMMENT 'A passkey''s credential id, or the provider and the id of a provider account, as google:1093...; empty for the
-others.', `counter` BIGINT NOT NULL COMMENT 'A passkey''s signature counter, or the last TOTP step that signed in.', `user_verified` BOOLEAN NOT NULL COMMENT 'Whether a passkey verified its user when it was registered.', CONSTRAINT `pk_iam_factor` PRIMARY KEY (`uid`));
+others.', `counter` BIGINT NOT NULL COMMENT 'A passkey''s signature counter, or the last TOTP step that signed in.', `user_verified` BOOLEAN NOT NULL COMMENT 'Whether a passkey verified its user when it was registered.', `expire_time` DATETIME(6) NULL COMMENT 'When a password expires. An exchange takes an expired password only when it also enrols a new one. Null for a
+password that does not expire, and for the other kinds.', CONSTRAINT `pk_iam_factor` PRIMARY KEY (`uid`));
 
 CREATE UNIQUE INDEX `ux_iam_factor_name` ON `iam_factor` (`name`);
 
@@ -83,13 +84,11 @@ ALTER TABLE `iam_exchange` COMMENT = 'An exchange in progress. It is not a resou
 
 CREATE TABLE `iam_declaration` (`id` VARCHAR(36) NOT NULL, `declaration` LONGBLOB NOT NULL COMMENT 'The cloudeko.iam.schema.v1.Declaration, serialized.', `store_id` VARCHAR(26) NOT NULL COMMENT 'The OpenFGA store of the grants.', `model_id` VARCHAR(26) NOT NULL COMMENT 'The authorization model that the declaration wrote to the store.', `create_time` DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)), `previous_id` VARCHAR(36) NOT NULL COMMENT 'The id of the declaration that was the latest when this one was written; empty for the first.', CONSTRAINT `pk_iam_declaration` PRIMARY KEY (`id`));
 
-CREATE INDEX `ix_iam_declaration_create_time` ON `iam_declaration` (`create_time`);
-
 CREATE UNIQUE INDEX `ux_iam_declaration_previous_id` ON `iam_declaration` (`previous_id`);
 
-ALTER TABLE `iam_declaration` COMMENT = 'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it. The
-latest is the one that every service reads. Each declaration is written on the one that was the latest, and no two
-on the same one, so that of two Cloudeko IAM instances that write at once, one writes again on the declaration of the other.';
+ALTER TABLE `iam_declaration` COMMENT = 'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it.
+Each declaration is written on the one that was the latest, and no two on the same one. The latest is the one that no
+other is written on, and every service reads it.';
 
 CREATE TABLE `iam_node` (`name` VARCHAR(256) COLLATE utf8mb4_bin NOT NULL COMMENT 'The resource''s name, which is also its object in OpenFGA, such as
 acme.dev/Project:organizations/acme/projects/ledger.', `type` VARCHAR(254) NOT NULL COMMENT 'The declared type, such as acme.dev/Project.', `parent` VARCHAR(256) COLLATE utf8mb4_bin NULL COMMENT 'The name of the resource it is under; unset for a resource at the top.', `create_time` DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)), CONSTRAINT `pk_iam_node` PRIMARY KEY (`name`));

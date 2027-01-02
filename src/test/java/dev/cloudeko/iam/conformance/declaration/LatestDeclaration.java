@@ -10,10 +10,8 @@ import dev.cloudeko.iam.conformance.condition.CreateObject;
 import dev.cloudeko.iam.conformance.condition.DeclarationChange;
 import dev.cloudeko.iam.conformance.condition.ExpectCheckAnswer;
 import dev.cloudeko.iam.conformance.condition.ExpectLatestDeclaration;
-import dev.cloudeko.iam.conformance.condition.MakeDeclarationOlder;
 import dev.cloudeko.iam.conformance.condition.ReadDeclaration;
 import dev.cloudeko.iam.conformance.condition.WriteDeclaration;
-import java.time.Duration;
 
 @Summary("The latest declaration is the one that every service reads.")
 final class LatestDeclaration extends ConformanceModule {
@@ -21,7 +19,6 @@ final class LatestDeclaration extends ConformanceModule {
   @Override
   protected void run() {
     call(new ReadDeclaration(""));
-    call(new MakeDeclarationOlder(Duration.ofSeconds(1)));
     callAndStopOnFailure(new WriteDeclaration(DeclarationChange.EDITOR_CREATES), Requirement.DECLARATION_LATEST);
     callAndStopOnFailure(new ExpectLatestDeclaration(true), Requirement.DECLARATION_LATEST);
     call(new CreateObject(ANNE, "acme.dev/Organization:organizations/acme", ""));

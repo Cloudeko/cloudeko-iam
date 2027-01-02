@@ -1,10 +1,9 @@
 package dev.cloudeko.iam.storage;
 
-import static dev.cloudeko.database.filter.Filter.eq;
+import static dev.cloudeko.database.filter.Filter.notExists;
 
 import dev.cloudeko.data.Backend;
 import dev.cloudeko.data.Database;
-import dev.cloudeko.database.Direction;
 import dev.cloudeko.iam.schema.declaration.v1.Tables;
 import io.vertx.core.Future;
 import java.util.Optional;
@@ -24,22 +23,12 @@ public record DeclarationBackend(Database database) implements Backend<Tables.De
   }
 
   /**
-   * Reads the latest declaration: the one that the database stored last, or of two stored at the same time, the one
-   * of the greater id.
+   * Reads the latest declaration, which is the one that no other is written on. The time of a declaration does not
+   * matter, because a clock can be set back.
    *
    * @return the declaration, or empty before the first
    */
   public Future<Optional<Tables.Declaration>> latest() {
-    return first(query().orderBy("create_time", Direction.DESC).orderBy("id", Direction.DESC));
-  }
-
-  /**
-   * Reads the declaration that was written on another.
-   *
-   * @param previous the id of the other declaration; empty for none, to read the first
-   * @return the declaration whose {@code previous_id} is the id, or empty when none is written on it
-   */
-  public Future<Optional<Tables.Declaration>> next(String previous) {
-    return first(query().where(eq("previous_id", previous)));
+    return first(query().where(notExists(query().on("previous_id", "id"))));
   }
 }

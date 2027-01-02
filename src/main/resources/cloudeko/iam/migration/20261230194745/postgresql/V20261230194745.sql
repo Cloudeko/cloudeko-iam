@@ -81,7 +81,7 @@ COMMENT ON COLUMN "iam_identifier"."claim" IS 'The kind and the value, as email:
 identifiers hold one value; the identifier''s own name while it is not verified, so that any account can add a value
 without learning or blocking whether another holds it.';
 
-CREATE TABLE "iam_factor" ("uid" uuid NOT NULL DEFAULT gen_random_uuid(), "name" varchar(255) COLLATE "C" NOT NULL, "parent" varchar(255) COLLATE "C", "display_name" varchar(255), "labels" jsonb NOT NULL DEFAULT '{}', "revision" bigint NOT NULL DEFAULT 1, "create_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "update_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "delete_time" timestamptz, "purge_time" timestamptz, "kind" "factor_kind" NOT NULL, "state" "factor_state" NOT NULL, "secret" bytea NOT NULL, "credential_id" varchar(255) NOT NULL, "counter" bigint NOT NULL, "user_verified" boolean NOT NULL, CONSTRAINT "pk_iam_factor" PRIMARY KEY ("uid"));
+CREATE TABLE "iam_factor" ("uid" uuid NOT NULL DEFAULT gen_random_uuid(), "name" varchar(255) COLLATE "C" NOT NULL, "parent" varchar(255) COLLATE "C", "display_name" varchar(255), "labels" jsonb NOT NULL DEFAULT '{}', "revision" bigint NOT NULL DEFAULT 1, "create_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "update_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "delete_time" timestamptz, "purge_time" timestamptz, "kind" "factor_kind" NOT NULL, "state" "factor_state" NOT NULL, "secret" bytea NOT NULL, "credential_id" varchar(255) NOT NULL, "counter" bigint NOT NULL, "user_verified" boolean NOT NULL, "expire_time" timestamptz, CONSTRAINT "pk_iam_factor" PRIMARY KEY ("uid"));
 
 CREATE UNIQUE INDEX "ux_iam_factor_name" ON "iam_factor" ("name");
 
@@ -102,6 +102,9 @@ others.';
 COMMENT ON COLUMN "iam_factor"."counter" IS 'A passkey''s signature counter, or the last TOTP step that signed in.';
 
 COMMENT ON COLUMN "iam_factor"."user_verified" IS 'Whether a passkey verified its user when it was registered.';
+
+COMMENT ON COLUMN "iam_factor"."expire_time" IS 'When a password expires. An exchange takes an expired password only when it also enrols a new one. Null for a
+password that does not expire, and for the other kinds.';
 
 CREATE TABLE "iam_session" ("uid" uuid NOT NULL DEFAULT gen_random_uuid(), "name" varchar(255) COLLATE "C" NOT NULL, "parent" varchar(255) COLLATE "C", "display_name" varchar(255), "labels" jsonb NOT NULL DEFAULT '{}', "revision" bigint NOT NULL DEFAULT 1, "create_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "update_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "delete_time" timestamptz, "purge_time" timestamptz, "expire_time" timestamptz NOT NULL, "idle_expire_time" timestamptz NOT NULL, CONSTRAINT "pk_iam_session" PRIMARY KEY ("uid"));
 
@@ -167,13 +170,11 @@ COMMENT ON COLUMN "iam_exchange"."provider_account" IS 'The account at a provide
 
 CREATE TABLE "iam_declaration" ("id" varchar(36) NOT NULL, "declaration" bytea NOT NULL, "store_id" varchar(26) NOT NULL, "model_id" varchar(26) NOT NULL, "create_time" timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP, "previous_id" varchar(36) NOT NULL, CONSTRAINT "pk_iam_declaration" PRIMARY KEY ("id"));
 
-CREATE INDEX "ix_iam_declaration_create_time" ON "iam_declaration" ("create_time");
-
 CREATE UNIQUE INDEX "ux_iam_declaration_previous_id" ON "iam_declaration" ("previous_id");
 
-COMMENT ON TABLE "iam_declaration" IS 'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it. The
-latest is the one that every service reads. Each declaration is written on the one that was the latest, and no two
-on the same one, so that of two Cloudeko IAM instances that write at once, one writes again on the declaration of the other.';
+COMMENT ON TABLE "iam_declaration" IS 'A declaration that cloudeko.iam.schema.v1.Schema wrote, with the store of grants and the model that it wrote for it.
+Each declaration is written on the one that was the latest, and no two on the same one. The latest is the one that no
+other is written on, and every service reads it.';
 
 COMMENT ON COLUMN "iam_declaration"."declaration" IS 'The cloudeko.iam.schema.v1.Declaration, serialized.';
 

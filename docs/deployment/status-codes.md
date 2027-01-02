@@ -13,7 +13,7 @@ the rule. The fix of each error is in the troubleshooting page of its area, such
 | `ALREADY_EXISTS`      | A resource has the name, or an account has the identifier         | `The resource acme.dev/Project:projects/ledger is known already.`                                  |
 | `PERMISSION_DENIED`   | The subject lacks the relation, or an answer is wrong             | `The subject iam.cloudeko.dev/Account:accounts/bob has no owner on acme.dev/Project:projects/ledger.`    |
 | `FAILED_PRECONDITION` | The request is valid, but the state does not allow it             | `The resource acme.dev/Organization:organizations/acme has resources under it; forget them first.` |
-| `ABORTED`             | The resource, key, version or exchange changed since the revision | `The key keys/payments is at revision 2, not 1.`                                                   |
+| `ABORTED`             | Another call changed the same thing first, such as a key          | `The key keys/payments is at revision 2, not 1.`                                                   |
 | `RESOURCE_EXHAUSTED`  | An exchange took all its answers                                  | `The exchange exchanges/9f1c... took 5 answers; start another.`                                    |
 | `UNAUTHENTICATED`     | An access or refresh token does not authenticate                  | `The session has ended.`                                                                           |
 | `INTERNAL`            | A failure that Cloudeko IAM did not expect                              | `Internal error`                                                                                   |
@@ -28,7 +28,7 @@ Each call can also fail with `INVALID_ARGUMENT` and `INTERNAL`.
 
 | Call                            | Other statuses                                                                                                           |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `WriteDeclaration`              | `FAILED_PRECONDITION` when the options lack a root key or the options of authentication                                  |
+| `WriteDeclaration`              | `FAILED_PRECONDITION` when the options lack a root key or the options of authentication, `ABORTED`                       |
 | `ReadDeclaration`               | `NOT_FOUND`                                                                                                              |
 | `CreateObject`                  | `NOT_FOUND` for the parent, `PERMISSION_DENIED`, `ALREADY_EXISTS`                                                        |
 | `DeleteObject`                  | `NOT_FOUND`, `PERMISSION_DENIED`, `FAILED_PRECONDITION` while resources are under it                                     |

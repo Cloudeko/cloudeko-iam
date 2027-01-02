@@ -67,6 +67,7 @@ public record Value<T>(String name) {
       + " both hold");
   public static final Value<ReadDeclarationResponse> DECLARATION = new Value<>("the last declaration read");
   public static final Value<String> DECLARATION_ID = new Value<>("the id of the last declaration written");
+  public static final Value<String> STORE_ID = new Value<>("the id of the store that a declaration wrote its model to");
   public static final Value<Key> KEY = new Value<>("the last key created, read, changed or rotated");
   public static final Value<Key> KEY_BEFORE = new Value<>("a key kept aside, as it was");
   public static final Value<List<KeyVersion>> KEY_VERSIONS = new Value<>("the versions of the last list");

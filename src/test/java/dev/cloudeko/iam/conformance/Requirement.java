@@ -169,8 +169,7 @@ public enum Requirement {
   // Writes of declarations
   DECLARATION_REACH("A declaration that drops a type, or changes its parents, while resources of the type are known,"
       + " is refused with FAILED_PRECONDITION, and the latest stays."),
-  DECLARATION_FIRST("Declarations written at once before any are each stored, one on the other, and share the one"
-      + " store of grants that the first creates.");
+  DECLARATION_CONFLICT("A declaration written while another is stored fails with ABORTED, and the other is the latest.");
 
   private final String text;
 

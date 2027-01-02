@@ -356,14 +356,14 @@ with `DeleteObject`, those under it first, and write the declaration again.
 
 **Verify:** `WriteDeclaration` gives an id.
 
-## Other declarations were written at the same time as this one
+## Another declaration was written at the same time
 
 ```text
-ABORTED: Other declarations were written at the same time as this one; write it again.
+ABORTED: Another declaration was written at the same time, so write this one again.
 ```
 
-**Cause:** Other Cloudeko IAM instances on the database stored a declaration while this one wrote, at each of its three attempts.
-Each declaration is stored on the latest one, and the database stores no two on the same one.
+**Cause:** Another call of `WriteDeclaration` stored its declaration while this one was running. Each declaration is
+stored on the latest one, and the database stores no two on the same one.
 
 **Fix:** Write the declaration again. Write declarations from one place, such as when the application starts.
 
