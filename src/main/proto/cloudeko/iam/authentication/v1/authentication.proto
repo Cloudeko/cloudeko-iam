@@ -44,8 +44,15 @@ service Authentication {
   // fails with FAILED_PRECONDITION.
   rpc ExpirePassword(ExpirePasswordRequest) returns (google.protobuf.Empty);
 
-  // Gives a session of an account.
+  // Gives a session of an account that has not ended.
   rpc GetSession(GetSessionRequest) returns (Session);
+
+  // Lists the sessions of an account that have not ended, the oldest first.
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+
+  // Extends the idle lifetime of a session without its refresh token, and sets labels of the session. An application
+  // calls it when it recognizes the person in another way, such as by a cookie of the browser.
+  rpc ExtendSession(ExtendSessionRequest) returns (Session);
 
   // Ends a session, so that its token signs nobody in again.
   rpc EndSession(EndSessionRequest) returns (google.protobuf.Empty);
@@ -159,6 +166,10 @@ message ContinueExchangeRequest {
 
   // The answer: one of the answer messages, whose type is its method.
   google.protobuf.Any answer = 4;
+
+  // The labels of the session that the exchange issues when this answer ends it. An answer after which the exchange
+  // goes on, or that issues no session, ignores them.
+  map<string, string> session_labels = 5;
 }
 
 message AuthenticateRequest {
@@ -178,6 +189,12 @@ message Principal {
   string session = 3;
 
   google.protobuf.Timestamp expire_time = 4;
+
+  // The time of the sign-in that issued the session.
+  google.protobuf.Timestamp sign_in_time = 5;
+
+  // The labels of the session.
+  map<string, string> session_labels = 6;
 }
 
 // A password: the account's, when signing in, or a new one, when enrolling.
@@ -269,6 +286,9 @@ message ProviderAccount {
 message RefreshSessionRequest {
   // The refresh token, as the last TokenSet gave it.
   string refresh_token = 1;
+
+  // The labels to set on the session. The labels that the request does not name stay as they are.
+  map<string, string> labels = 2;
 }
 
 message RecoveryCodes {
@@ -343,7 +363,20 @@ message Session {
   // The account, such as accounts/anne.
   string account = 2;
 
+  // The time that the session ends, however often it is refreshed.
   google.protobuf.Timestamp expire_time = 3;
+
+  // The time of the sign-in.
+  google.protobuf.Timestamp create_time = 4;
+
+  // The time of the last refresh or extension, accurate to one minute. The time of the sign-in before the first one.
+  google.protobuf.Timestamp refresh_time = 5;
+
+  // The labels: values of the application, such as the address of the client. Cloudeko IAM only stores them.
+  map<string, string> labels = 6;
+
+  // The time that the session ends when nothing refreshes or extends it before.
+  google.protobuf.Timestamp idle_expire_time = 7;
 }
 
 message CreateAccountRequest {
@@ -426,6 +459,27 @@ message GetSessionRequest {
 
   // The session's name.
   string name = 2;
+}
+
+message ListSessionsRequest {
+  string subject = 1;
+
+  // The account's name.
+  string account = 2;
+}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+}
+
+message ExtendSessionRequest {
+  string subject = 1;
+
+  // The session's name.
+  string name = 2;
+
+  // The labels to set on the session. The labels that the request does not name stay as they are.
+  map<string, string> labels = 3;
 }
 
 message EndSessionRequest {

@@ -50,8 +50,8 @@ vertx.setPeriodic(Duration.ofHours(1).toMillis(), id -> iam.purge()
 `purge()` is a method of your application, not a call of the services, so no client can make it. It deletes these
 rows, of every account, by the clock of the database:
 
-- The sessions that `EndSession` or an `END_SESSIONS` completion ended, and those that passed their `expire_time`. A
-  session that went idle stays until its `expire_time`.
+- The sessions that `EndSession` or an `END_SESSIONS` completion ended, and those that passed their `expire_time` or
+  their idle expiry. The observer of ended sessions hears of the expired ones first.
 - The factors that a newer factor of the same kind replaced.
 - The factors whose enrolment no exchange finished within `exchangeLifetime` of its start.
 - The exchanges that passed their `expire_time`, with the encrypted response that a retry would get.
@@ -59,8 +59,7 @@ rows, of every account, by the clock of the database:
 ## Verify
 
 - After `DeleteObject`, `Check` on the name fails with `NOT_FOUND`, and a new `CreateObject` of the name succeeds.
-- The future of `purge()` gives the number of rows that it deleted. `GetSession` of a purged session fails with
-  `NOT_FOUND`.
+- The future of `purge()` gives the number of rows that it deleted.
 
 ## Related
 

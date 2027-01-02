@@ -255,7 +255,8 @@ PERMISSION_DENIED: The subject iam.cloudeko.dev/Account:accounts/bob has no admi
 ```
 
 **Cause:** A call on an account by a subject without the relation that the call checks: `viewer` for `GetAccount`,
-`ListIdentifiers` and `GetSession`, and `admin` for `AddIdentifier`, `EndSession` and `DeleteAccount`.
+`ListIdentifiers`, `GetSession` and `ListSessions`, and `admin` for `AddIdentifier`, `ExtendSession`, `EndSession` and
+`DeleteAccount`.
 
 **Fix:** Call as the account, such as `iam.cloudeko.dev/Account:accounts/anne` for `accounts/anne`, or grant the subject the
 relation. Check that `iam.cloudeko.dev/Account` builds `admin` and `viewer` from `owner`.
@@ -474,16 +475,20 @@ account that was deleted, with its exchanges.
 
 **Verify:** `ContinueExchange` gives the exchange.
 
-## The session ... does not exist
+## The subject ... has no ... on sessions/...
 
 ```text
-NOT_FOUND: The session sessions/3d5e7a1c-0f42-4b8e-9c61-2a7d9e4f1b03 does not exist.
+PERMISSION_DENIED: The subject iam.cloudeko.dev/Account:accounts/anne has no viewer on sessions/3d5e7a1c-0f42-4b8e-9c61-2a7d9e4f1b03.
 ```
 
-**Cause:** `GetSession` or `EndSession` of a session that no exchange issued, or whose row `Iam.purge()` deleted.
+**Cause:** One of these, which the error does not tell apart, so that nobody learns which sessions exist:
 
-**Fix:** Name a session that an exchange issued, as `principal.getSession()` or `session` of the `TokenSet` gives
-it. A purged session ended before the purge, so its tokens sign nobody in.
+- The subject has no `viewer` or `admin` on the account of the session.
+- No exchange issued the session, or `Iam.purge()` deleted its row.
+- `GetSession` or `ExtendSession` names a session that has ended or expired.
+
+**Fix:** List the sessions of the account with `ListSessions`, and use a name from the response. A session that is not in
+it has ended, so its tokens sign nobody in.
 
 **Verify:** `GetSession` gives the session.
 

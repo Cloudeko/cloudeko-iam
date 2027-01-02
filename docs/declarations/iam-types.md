@@ -162,8 +162,8 @@ calls of the authentication service check these relations on the account, withou
 | Call                                           | Checks                                                                       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
 | `CreateAccount`                                | Nothing; any subject, which gets the type's `creator` relation if it has one |
-| `GetAccount`, `ListIdentifiers`, `GetSession`  | `viewer`                                                                     |
-| `DeleteAccount`, `AddIdentifier`, `EndSession` | `admin`                                                                      |
+| `GetAccount`, `ListIdentifiers`, `GetSession`, `ListSessions` | `viewer`                                                      |
+| `DeleteAccount`, `AddIdentifier`, `ExtendSession`, `EndSession` | `admin`                                                     |
 
 ### Account
 
@@ -207,11 +207,15 @@ Factors come only from exchanges that enrol them, in the `factors` of the result
 Sessions come only from exchanges, in the `sessions` of the result. `EndSession` ends one, and `Iam.purge()` deletes
 it once it has ended.
 
-| Field         | Type                        | Description                                    |
-| ------------- | --------------------------- | ---------------------------------------------- |
-| `name`        | `string`                    | The name, such as `sessions/0b0d...`           |
-| `account`     | `string`                    | The account, such as `accounts/anne`           |
-| `expire_time` | `google.protobuf.Timestamp` | `sessionLifetime` after the database issued it |
+| Field              | Type                        | Description                                                         |
+| ------------------ | --------------------------- | ------------------------------------------------------------------- |
+| `name`             | `string`                    | The name, such as `sessions/0b0d...`                                |
+| `account`          | `string`                    | The account, such as `accounts/anne`                                |
+| `create_time`      | `google.protobuf.Timestamp` | When the database issued it, which is the time of the sign-in       |
+| `refresh_time`     | `google.protobuf.Timestamp` | When it was last refreshed or extended, to the minute               |
+| `idle_expire_time` | `google.protobuf.Timestamp` | When it ends unless it is refreshed before                          |
+| `expire_time`      | `google.protobuf.Timestamp` | `sessionLifetime` after the database issued it                      |
+| `labels`           | `map<string, string>`       | The values that your application gave it                            |
 
 For more information, see [About accounts and exchanges](../accounts/about-accounts-and-exchanges.md).
 

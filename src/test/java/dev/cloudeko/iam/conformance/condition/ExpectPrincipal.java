@@ -26,5 +26,7 @@ public record ExpectPrincipal(String subject, String account, Duration lifetime)
     assertThat(principal.getSession()).as("session").isEqualTo(environment.get(Value.SESSION));
     assertThat(principal.getExpireTime().getSeconds()).as("expiry").isCloseTo(Instant.now().plus(lifetime)
         .getEpochSecond(), within(CLOCK_SECONDS));
+    assertThat(principal.getSignInTime().getSeconds()).as("sign-in").isCloseTo(Instant.now().getEpochSecond(), within(
+        CLOCK_SECONDS));
   }
 }

@@ -166,6 +166,8 @@ A link is not a resource. It goes with its factor, and goes at once when the fac
 | `expire_time`      | `TIMESTAMP` | When the session ends, `sessionLifetime` after it was issued |
 | `idle_expire_time` | `TIMESTAMP` | When the session ends unless it is refreshed before          |
 
+The column `labels` has the labels that your application gave the session.
+
 ## iam_refresh_token
 
 A refresh token is not a resource. Its rows go with their session, when it is purged or its account deleted.

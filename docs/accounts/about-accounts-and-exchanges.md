@@ -24,7 +24,7 @@ relation on their account.
 | ---------- | ------------------ | -------------------------------------------------------------------------------- |
 | Identifier | `identifiers/<id>` | A value of a declared kind, such as an email address, and whether it is verified |
 | Factor     | `factors/<id>`     | A password, a TOTP secret, a passkey or a set of recovery codes                  |
-| Session    | `sessions/<id>`    | A session that an exchange issued, with its expiry                               |
+| Session    | `sessions/<id>`    | A session that an exchange issued, with its times and its labels                 |
 
 | Call              | Relation on the account |
 | ----------------- | ----------------------- |
@@ -32,7 +32,9 @@ relation on their account.
 | `GetAccount`      | `viewer`                |
 | `ListIdentifiers` | `viewer`                |
 | `GetSession`      | `viewer`                |
+| `ListSessions`    | `viewer`                |
 | `AddIdentifier`   | `admin`                 |
+| `ExtendSession`   | `admin`                 |
 | `EndSession`      | `admin`                 |
 | `DeleteAccount`   | `admin`                 |
 
@@ -210,7 +212,8 @@ one token cannot both succeed; a token that comes back after its trade was copie
 newest tokens stop working too.
 
 `Authenticate` takes an access token, checks its signature, its type, its issuer and its expiry, and that its session
-has not ended, and gives the `Principal` of the session: the subject, the account, the session and its `expire_time`.
+has not ended, and gives the `Principal` of the session: the subject, the account, and the session with its
+`expire_time`, the time of its sign-in and its labels.
 A service can also verify an access token on its own, with the public key of the access token key; it then takes the
 token until its `exp`, even after the session ends, which is why the token is short-lived.
 
@@ -223,9 +226,27 @@ A session ends at the first of these, on the clock of the database:
 - A refresh token that comes back after its trade.
 - The deletion of its account.
 
-`Iam.purge()` deletes the rows of sessions that were ended or passed their `expire_time`, with the factors that were
-replaced, those whose enrolment was never finished, and the exchanges that expired. A session that idled out keeps its
-row until its `expire_time`. See [Purge deleted resources](../access/purge-deleted-resources.md).
+`ListSessions` gives the sessions of an account that have not ended, the oldest first, and `GetSession` gives one of
+them. Both give the time of the sign-in as `create_time`, and the time of the last refresh as `refresh_time`, to the
+minute.
+
+`Iam.purge()` deletes the rows of sessions that ended or expired, with the factors that were replaced, those whose
+enrolment was never finished, and the exchanges that expired. See
+[Purge deleted resources](../access/purge-deleted-resources.md).
+
+### Labels
+
+The labels of a session are values of your application, such as the IP address and the user agent of a browser. Cloudeko
+IAM stores them and gives them back, and does not use them. Three calls set labels:
+
+| Call               | Field            | When                                                                        |
+| ------------------ | ---------------- | --------------------------------------------------------------------------- |
+| `ContinueExchange` | `session_labels` | The answer completes an exchange with `ISSUE_SESSION`                       |
+| `RefreshSession`   | `labels`         | A client trades its refresh token                                           |
+| `ExtendSession`    | `labels`         | Your application recognizes the person in another way, such as by a cookie |
+
+A call sets the labels that it names, and leaves the others as they are. An empty value stays a label with an empty
+value. `ExtendSession` also extends the idle lifetime of the session, as a refresh does.
 
 ## Secrets
 

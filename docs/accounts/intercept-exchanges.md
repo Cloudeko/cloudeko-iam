@@ -110,15 +110,16 @@ An observer is one handler per event. Setting one replaces the one before, and `
 | Account created | `accountCreateHandler` | Each account that `CreateAccount` creates                                             |
 | Account deleted | `accountDeleteHandler` | Each account deleted, through `DeleteAccount` or `DeleteObject` of the access service |
 | Session issued  | `sessionIssueHandler`  | Each session that an exchange issues                                                  |
-| Session ended   | `sessionEndHandler`    | Each session that `EndSession`, or an exchange with `END_SESSIONS`, ends              |
+| Session ended   | `sessionEndHandler`    | Each session that `EndSession` or an exchange with `END_SESSIONS` ends, or that expired |
 
 ```java
 iam.accountCreateHandler(account -> audit.record("account created", account.getName()))
     .sessionIssueHandler(session -> metrics.increment("sessions"));
 ```
 
-An observer hears of an event after the fact, so it cannot stop it. A session that expires, or whose account is
-deleted, ends without its observer. A handler that throws changes nothing of what happened; Cloudeko IAM logs the throw.
+An observer hears of an event after the fact, so it cannot stop it. It hears of an expired session at the next
+`Iam.purge()`, so call that often if your application has to react soon. A session whose account is deleted ends without
+its observer. A handler that throws changes nothing of what happened; Cloudeko IAM logs the throw.
 
 ## Verify
 

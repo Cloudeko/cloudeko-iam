@@ -46,6 +46,7 @@ final class ExchangeRecord {
   private final JsonObject state;
   private boolean nonceLive;
   private Progress progress;
+  private Map<String, String> sessionLabels = Map.of();
 
   /**
    * Creates an exchange of a row.
@@ -199,9 +200,19 @@ final class ExchangeRecord {
   /**
    * Takes an answer: the exchange moves to its next revision, under the id of the request, which a later request with
    * the same id gets the response of again.
+   *
+   * @param sessionLabels the labels of the session that the exchange issues, if this answer ends it
    */
-  void take(String requestId) {
+  void take(String requestId, Map<String, String> sessionLabels) {
     row.setRevision(row.getRevision() + 1).setRequestId(requestId);
+    this.sessionLabels = sessionLabels;
+  }
+
+  /**
+   * Gives the labels that the last answer named for the session that the exchange issues.
+   */
+  Map<String, String> sessionLabels() {
+    return sessionLabels;
   }
 
   /**

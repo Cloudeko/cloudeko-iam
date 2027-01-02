@@ -48,10 +48,11 @@ Each call can also fail with `INVALID_ARGUMENT` and `INTERNAL`.
 | `Encrypt`, `Sign`, `Verify`     | `NOT_FOUND`, `PERMISSION_DENIED`, `FAILED_PRECONDITION` for a key of another purpose                                     |
 | `Decrypt`                       | `NOT_FOUND`, `PERMISSION_DENIED`, `FAILED_PRECONDITION` for a key of another purpose, or a disabled or destroyed version |
 | `CreateAccount`                 | `ALREADY_EXISTS`                                                                                                         |
-| `GetAccount`, `ListIdentifiers` | `NOT_FOUND`, `PERMISSION_DENIED`                                                                                         |
+| `GetAccount`, `ListIdentifiers`, `ListSessions` | `NOT_FOUND`, `PERMISSION_DENIED`                                                                         |
 | `DeleteAccount`                 | `NOT_FOUND`, `PERMISSION_DENIED`                                                                                         |
 | `AddIdentifier`                 | `NOT_FOUND`, `PERMISSION_DENIED`, `ALREADY_EXISTS`                                                                       |
-| `GetSession`, `EndSession`      | `NOT_FOUND`, `PERMISSION_DENIED`                                                                                         |
+| `GetSession`, `ExtendSession`   | `PERMISSION_DENIED`, also for a session that does not exist or has ended                                                 |
+| `EndSession`                    | `PERMISSION_DENIED`, also for a session that does not exist                                                              |
 | `StartExchange`                 | `NOT_FOUND` for the subject's account or identifier, `FAILED_PRECONDITION`                                               |
 | `ContinueExchange`              | `NOT_FOUND`, `PERMISSION_DENIED`, `FAILED_PRECONDITION`, `ABORTED`, `RESOURCE_EXHAUSTED`                                 |
 | `Authenticate`                  | `UNAUTHENTICATED`                                                                                                        |

@@ -100,10 +100,10 @@ public final class Iam {
   }
 
   /**
-   * Deletes the rows that no call needs any more: the sessions that ended or passed their lifetime, with their refresh
-   * tokens; the factors that were removed or replaced, or whose enrolment no exchange finished; and the exchanges that
-   * expired, with the responses that they keep. Run it now and then, such as from a timer. It is no call of the
-   * services, so no client can make it.
+   * Deletes the rows that no call needs any more: the sessions that ended or expired, with their refresh tokens; the
+   * factors that were removed or replaced, or whose enrolment no exchange finished; and the exchanges that expired,
+   * with the responses that they keep. Run it now and then, such as from a timer. It is no call of the services, so no
+   * client can make it.
    *
    * @return the number of rows, or a failure when the declaration has no accounts
    */
@@ -331,8 +331,9 @@ public final class Iam {
   }
 
   /**
-   * Sets the handler of the sessions that Cloudeko IAM ends, which hears of each after the fact. A session that expires, or
-   * whose account is deleted, ends without it. A handler that throws changes nothing of what happened.
+   * Sets the handler of the sessions that Cloudeko IAM ends, which hears of each after the fact. It hears of a session
+   * that expires when {@link #purge()} deletes it. A session whose account is deleted ends without it. A handler that
+   * throws changes nothing of what happened.
    *
    * @param handler the handler, in place of the one before
    * @return this Cloudeko IAM

@@ -106,7 +106,7 @@ final class ExchangeEnd {
   private Future<Void> complete(ExchangeRecord exchange, ExchangeDefinition.Completion completion, String account,
       Result.Builder result) {
     return switch (completion) {
-      case ISSUE_SESSION -> sessions.issue(account).compose(session -> sessions.issueTokens(session)
+      case ISSUE_SESSION -> sessions.issue(account, exchange.sessionLabels()).compose(session -> sessions.issueTokens(session)
           .recover(failure -> sessions.end(session).transform(ignored -> Future.failedFuture(failure))).map(tokens -> {
             result.addSessions(SessionService.message(session)).addIssued(Any.pack(tokens));
             return null;

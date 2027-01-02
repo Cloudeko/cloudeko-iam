@@ -11,12 +11,15 @@ import dev.cloudeko.iam.authentication.v1.DeleteAccountRequest;
 import dev.cloudeko.iam.authentication.v1.DeleteFactorRequest;
 import dev.cloudeko.iam.authentication.v1.EndSessionRequest;
 import dev.cloudeko.iam.authentication.v1.ExpirePasswordRequest;
+import dev.cloudeko.iam.authentication.v1.ExtendSessionRequest;
 import dev.cloudeko.iam.authentication.v1.GetAccountRequest;
 import dev.cloudeko.iam.authentication.v1.GetSessionRequest;
 import dev.cloudeko.iam.authentication.v1.ListFactorsRequest;
 import dev.cloudeko.iam.authentication.v1.ListFactorsResponse;
 import dev.cloudeko.iam.authentication.v1.ListIdentifiersRequest;
 import dev.cloudeko.iam.authentication.v1.ListIdentifiersResponse;
+import dev.cloudeko.iam.authentication.v1.ListSessionsRequest;
+import dev.cloudeko.iam.authentication.v1.ListSessionsResponse;
 import dev.cloudeko.iam.authentication.v1.Principal;
 import dev.cloudeko.iam.authentication.v1.RefreshSessionRequest;
 import dev.cloudeko.iam.authentication.v1.StartExchangeRequest;
@@ -88,11 +91,31 @@ public final class AuthenticationEndpoint extends AuthenticationGrpcService {
   @Override
   public Future<dev.cloudeko.iam.authentication.v1.Session> getSession(GetSessionRequest request) {
     Subject subject = Subject.parse(request.getSubject());
-    return deployment.schema().compose(schema -> hidden(schema.sessions().session(request.getName())
+    return deployment.schema().compose(schema -> hidden(schema.sessions().liveSession(request.getName())
         .compose(session -> schema.accounts().account(session.getParent(), subject, "viewer")
             .map(allowed -> SessionService.message(session))),
         subject, "viewer", request.getName()))
         .recover(IamException::fail);
+  }
+
+  @Override
+  public Future<ListSessionsResponse> listSessions(ListSessionsRequest request) {
+    return deployment.schema().compose(schema -> schema.accounts().account(request.getAccount(),
+        Subject.parse(request.getSubject()), "viewer")
+        .compose(account -> schema.sessions().liveSessions(account.getName())))
+        .map(sessions -> ListSessionsResponse.newBuilder()
+            .addAllSessions(sessions.stream().map(SessionService::message).toList()).build())
+        .recover(IamException::fail);
+  }
+
+  @Override
+  public Future<dev.cloudeko.iam.authentication.v1.Session> extendSession(ExtendSessionRequest request) {
+    Subject subject = Subject.parse(request.getSubject());
+    return deployment.schema().compose(schema -> hidden(schema.sessions().liveSession(request.getName())
+        .compose(session -> schema.accounts().account(session.getParent(), subject, "admin"))
+        .compose(allowed -> schema.sessions().extend(request.getName(), request.getLabelsMap())),
+        subject, "admin", request.getName()))
+        .map(SessionService::message).recover(IamException::fail);
   }
 
   @Override
@@ -126,7 +149,8 @@ public final class AuthenticationEndpoint extends AuthenticationGrpcService {
 
   @Override
   public Future<TokenSet> refreshSession(RefreshSessionRequest request) {
-    return deployment.schema().compose(schema -> schema.sessions().refresh(request.getRefreshToken()))
+    return deployment.schema().compose(schema -> schema.sessions().refresh(request.getRefreshToken(),
+        request.getLabelsMap()))
         .recover(IamException::fail);
   }
 

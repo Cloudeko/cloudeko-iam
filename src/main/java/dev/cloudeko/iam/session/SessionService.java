@@ -20,10 +20,12 @@ import dev.cloudeko.iam.storage.DatabaseTime;
 import dev.cloudeko.iam.storage.RefreshTokenBackend;
 import dev.cloudeko.iam.storage.SessionBackend;
 import io.vertx.core.Future;
+import io.vertx.core.json.JsonObject;
 import io.vertx.grpc.common.GrpcStatus;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,6 +45,10 @@ import java.util.UUID;
  * A refresh token is opaque, and works once: a refresh trades it for the next, and extends the idle lifetime of the
  * session. A token that comes back after its trade was copied, so its session ends. Its row keeps only the MAC of its
  * secret, which the MAC key of the options signs.
+ *
+ * <p>
+ * The labels of a session are values of the application, such as the address of the client. A sign-in, a refresh and
+ * an extension each set labels, and keep those that they do not name.
  */
 public final class SessionService {
 
@@ -50,7 +56,7 @@ public final class SessionService {
   private static final String ACCESS_TOKEN_TYPE = "at+jwt";
 
   /**
-   * How often a refresh extends the idle lifetime of a session, at most.
+   * How often a refresh or an extension moves the idle lifetime of a session, at most.
    */
   private static final Duration TOUCH = Duration.ofMinutes(1);
 
@@ -77,11 +83,12 @@ public final class SessionService {
    * {@link #issueTokens(Tables.Session)} gives them.
    *
    * @param account the name of the account
+   * @param labels the labels of the session
    * @return the session
    */
-  public Future<Tables.Session> issue(String account) {
+  public Future<Tables.Session> issue(String account, Map<String, String> labels) {
     return sessions.insert(Tables.Session.newBuilder().setName(SESSIONS + UUID.randomUUID()).setParent(account)
-        .build(),
+        .setLabels(new JsonObject(Map.copyOf(labels)).encode()).build(),
         Map.of("expire_time", add(now(), options.getSessionLifetime()), "idle_expire_time", add(now(),
             options.getIdleLifetime())))
         .onSuccess(row -> observer.begin(message(row)));
@@ -108,36 +115,72 @@ public final class SessionService {
   }
 
   /**
+   * Finds the session of a name that has not ended.
+   *
+   * @param name the name, such as {@code sessions/3d5e7a1c-0f42-4b8e-9c61-2a7d9e4f1b03}
+   * @return the session, or a failure with {@code NOT_FOUND}
+   */
+  public Future<Tables.Session> liveSession(String name) {
+    return sessions.findLive(name).map(found -> found.orElseThrow(() -> ended(name)));
+  }
+
+  /**
+   * Lists the sessions of an account that have not ended, the oldest first.
+   *
+   * @param account the name of the account
+   * @return the sessions
+   */
+  public Future<List<Tables.Session>> liveSessions(String account) {
+    return sessions.listLive(account);
+  }
+
+  /**
+   * Extends the idle lifetime of a session without a refresh token, at most once a minute, and sets labels of it.
+   *
+   * @param name the name of the session
+   * @param labels the labels to set
+   * @return the session as it is then, or a failure with {@code NOT_FOUND} when it ended
+   */
+  public Future<Tables.Session> extend(String name, Map<String, String> labels) {
+    return sessions.extend(name, labels, options.getIdleLifetime(), TOUCH).map(found -> found.orElseThrow(
+        () -> ended(name)));
+  }
+
+  /**
    * Authenticates an access token: its signature, its type, its issuer and its expiry, that its session has not ended,
    * and that its account exists. A failure to read the account, other than its absence, fails as it is, so that a fault
    * of the database never looks like a session that ended.
    *
    * @param accessToken the token, as the client holds it
-   * @return the principal, with the subject, the account, the session and its expiry, or a failure with
+   * @return the principal, with the subject, the account, and the session with its times and labels, or a failure with
    * {@code UNAUTHENTICATED}: {@code The access token is not valid: ...} with the reason,
    * {@code The session has ended.}, or {@code The account of the session is deleted.}
    */
   public Future<Principal> authenticate(String accessToken) {
-    return liveSession(accessToken).compose(session -> accounts.account(session.getParent())
+    return sessionOf(accessToken).compose(session -> accounts.account(session.getParent())
         .recover(failure -> Future.failedFuture(failure instanceof IamException refusal
             && refusal.status() == GrpcStatus.NOT_FOUND
                 ? new IamException(GrpcStatus.UNAUTHENTICATED, "The account of the session is deleted.")
                 : failure))
-        .map(account -> Principal.newBuilder().setSubject(AccountService.subject(account.getName()))
-            .setAccount(account.getName()).setSession(session.getName())
-            .setExpireTime(DatabaseTime.timestamp(session.getExpireTime())).build()));
+        .map(account -> {
+          dev.cloudeko.iam.authentication.v1.Session message = message(session);
+          return Principal.newBuilder().setSubject(AccountService.subject(account.getName()))
+              .setAccount(account.getName()).setSession(message.getName()).setExpireTime(message.getExpireTime())
+              .setSignInTime(message.getCreateTime()).putAllSessionLabels(message.getLabelsMap()).build();
+        }));
   }
 
   /**
-   * Trades a refresh token for new tokens of its session, and extends the idle lifetime of the session, at most once
-   * a minute. A token that a refresh traded before ends its session.
+   * Trades a refresh token for new tokens of its session, sets labels of the session, and extends its idle lifetime,
+   * at most once a minute. A token that a refresh traded before ends its session.
    *
    * @param refreshToken the refresh token, as the last tokens gave it
+   * @param labels the labels to set
    * @return the new tokens, or a failure with {@code UNAUTHENTICATED}: {@code The refresh token is not valid.} when it
    * is malformed or its secret is not the token's, {@code The session has ended.}, or {@code The refresh token was
    * used before, so its session has ended.}
    */
-  public Future<TokenSet> refresh(String refreshToken) {
+  public Future<TokenSet> refresh(String refreshToken, Map<String, String> labels) {
     Token parsed;
     try {
       parsed = Token.parse(refreshToken);
@@ -146,7 +189,7 @@ public final class SessionService {
     }
     return refreshTokens.findById(parsed.id()).compose(found -> found.isEmpty() ? invalid()
         : keys.verify(options.getMacKey(), data(parsed.secret()), found.get().getMac().toByteArray(), "")
-            .compose(verdict -> verdict.hasVerified() ? trade(found.get()) : invalid()));
+            .compose(verdict -> verdict.hasVerified() ? trade(found.get(), labels) : invalid()));
   }
 
   /**
@@ -170,29 +213,37 @@ public final class SessionService {
   }
 
   /**
-   * Deletes the rows of sessions that ended, or that passed their lifetime, with their refresh tokens. A session that
-   * idled out stays until the end of its lifetime.
+   * Ends the sessions that expired, tells the handler of ended sessions of each, and deletes the rows of every ended
+   * session, with its refresh tokens.
    *
    * @return the number of rows of sessions
    */
   public Future<Long> purge() {
-    return sessions.purge();
+    return sessions.endExpired().onSuccess(rows -> rows.forEach(row -> observer.end(message(row))))
+        .compose(rows -> sessions.purge());
   }
 
   /**
    * Gives a session as the authentication service gives it out, without its tokens.
    *
-   * @return the message, with the name, the account and the expiry
+   * @return the message, with the name, the account, the times and the labels
    */
   public static dev.cloudeko.iam.authentication.v1.Session message(Tables.Session row) {
-    return dev.cloudeko.iam.authentication.v1.Session.newBuilder().setName(row.getName()).setAccount(row.getParent())
-        .setExpireTime(DatabaseTime.timestamp(row.getExpireTime())).build();
+    dev.cloudeko.iam.authentication.v1.Session.Builder session = dev.cloudeko.iam.authentication.v1.Session.newBuilder()
+        .setName(row.getName())
+        .setAccount(row.getParent())
+        .setExpireTime(DatabaseTime.timestamp(row.getExpireTime()))
+        .setCreateTime(DatabaseTime.timestamp(row.getCreateTime()))
+        .setRefreshTime(DatabaseTime.timestamp(row.getUpdateTime()))
+        .setIdleExpireTime(DatabaseTime.timestamp(row.getIdleExpireTime()));
+    new JsonObject(row.getLabels()).forEach(label -> session.putLabels(label.getKey(), (String) label.getValue()));
+    return session.build();
   }
 
   /**
    * Gives the live session of an access token whose signature, type, issuer and expiry verify.
    */
-  private Future<Tables.Session> liveSession(String accessToken) {
+  private Future<Tables.Session> sessionOf(String accessToken) {
     return keys.verifyJwt(options.getAccessTokenKey(), accessToken, Expected.newBuilder().setType(ACCESS_TOKEN_TYPE)
         .setIssuer(options.getIssuer()).build()).compose(verdict -> {
           if (verdict.hasRejected()) {
@@ -242,10 +293,10 @@ public final class SessionService {
 
   /**
    * Trades a refresh token whose secret is right: the session must be live, and the token unused. The new tokens are
-   * signed first; then one transaction takes the old token, extends the idle lifetime and keeps the new token, so a
+   * signed first; then one transaction takes the old token, extends the session and keeps the new token, so a
    * failure leaves the old token unspent. A token that a refresh took before ends its session.
    */
-  private Future<TokenSet> trade(Tables.RefreshToken token) {
+  private Future<TokenSet> trade(Tables.RefreshToken token, Map<String, String> labels) {
     return sessions.findLive(token.getSession()).compose(found -> {
       if (found.isEmpty()) {
         return Future.failedFuture(new IamException(GrpcStatus.UNAUTHENTICATED, "The session has ended."));
@@ -253,13 +304,17 @@ public final class SessionService {
       Tables.Session session = found.get();
       return sign(session).compose(issue -> sessions.database().transaction(tx -> refreshTokens.use(token.getId())
           .compose(first -> first
-              ? sessions.touch(session.getUid(), options.getIdleLifetime(), TOUCH)
+              ? sessions.extend(session.getName(), labels, options.getIdleLifetime(), TOUCH)
                   .compose(ignored -> refreshTokens.insert(issue.refreshRow())).map(row -> Optional.of(issue.tokens()))
               : Future.succeededFuture(Optional.<TokenSet> empty()))))
           .compose(tokens -> tokens.isPresent() ? Future.succeededFuture(tokens.get())
               : end(session).compose(ignored -> Future.failedFuture(new IamException(GrpcStatus.UNAUTHENTICATED,
                   "The refresh token was used before, so its session has ended."))));
     });
+  }
+
+  private static IamException ended(String name) {
+    return new IamException(GrpcStatus.NOT_FOUND, "The session " + name + " does not exist, or has ended.");
   }
 
   private static <T> Future<T> invalid() {

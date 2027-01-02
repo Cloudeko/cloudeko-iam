@@ -207,6 +207,32 @@ tokens = authentication.refreshSession(RefreshSessionRequest.newBuilder()
 Each refresh token works once. Keep only the newest one: a refresh token that comes back after its trade ends the
 session. Each refresh also extends the idle lifetime of the session.
 
+## Show where a person is signed in
+
+1. Name the client in the labels of the last answer of the sign-in, and of each refresh:
+
+   ```java
+   authentication.continueExchange(ContinueExchangeRequest.newBuilder().setExchange(signIn.getName())
+       .setRevision(signIn.getRevision()).setRequestId(UUID.randomUUID().toString())
+       .setAnswer(Any.pack(PasswordAnswer.newBuilder().setPassword("correct horse battery staple").build()))
+       .putSessionLabels("address", "192.0.2.1").putSessionLabels("user_agent", "Firefox").build()).await();
+   authentication.refreshSession(RefreshSessionRequest.newBuilder().setRefreshToken(tokens.getRefreshToken())
+       .putLabels("address", "192.0.2.7").build()).await();
+   ```
+
+   The names of the labels are yours. The refresh changes `address`, and leaves `user_agent` as it is.
+
+2. List the sessions of the account. The subject needs `viewer` on the account:
+
+   ```java
+   authentication.listSessions(ListSessionsRequest.newBuilder()
+       .setSubject("iam.cloudeko.dev/Account:accounts/anne").setAccount("accounts/anne").build()).await()
+       .getSessionsList().forEach(session -> System.out.println(session.getName() + " from "
+           + session.getLabelsMap().get("address") + ", last used " + session.getRefreshTime()));
+   ```
+
+3. To end one of them, pass its name to `EndSession`.
+
 ## Require a new password
 
 1. Declare a sign-in that also enrols a new password:

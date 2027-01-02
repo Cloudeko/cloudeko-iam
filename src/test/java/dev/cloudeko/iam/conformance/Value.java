@@ -32,6 +32,7 @@ public record Value<T>(String name) {
   public static final Value<String> SESSION = new Value<>("the name of the last session");
   public static final Value<Principal> PRINCIPAL = new Value<>("the principal of the last authentication");
   public static final Value<Session> SESSION_READ = new Value<>("the session that the last read gave");
+  public static final Value<List<Session>> SESSIONS = new Value<>("the sessions of the last list");
   public static final Value<Long> PURGE_COUNT = new Value<>("the number of rows that the last purge deleted");
   public static final Value<Exchange> EXCHANGE = new Value<>("the last exchange");
   public static final Value<FakeProvider.Callback> PROVIDER_CALLBACK = new Value<>(

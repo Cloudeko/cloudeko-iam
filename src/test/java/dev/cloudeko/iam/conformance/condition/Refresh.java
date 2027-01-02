@@ -2,23 +2,33 @@ package dev.cloudeko.iam.conformance.condition;
 
 import static dev.cloudeko.iam.database.RunningDatabase.TIMEOUT;
 
+import dev.cloudeko.iam.IamFixture;
 import dev.cloudeko.iam.authentication.v1.RefreshSessionRequest;
 import dev.cloudeko.iam.authentication.v1.TokenSet;
 import dev.cloudeko.iam.conformance.Condition;
 import dev.cloudeko.iam.conformance.Environment;
 import dev.cloudeko.iam.conformance.Value;
+import java.util.Map;
 
 /**
  * Trades the refresh token of the last session for new tokens, and leaves them, with the refresh token that it traded.
  */
-public record Refresh() implements Condition {
+public record Refresh(Map<String, String> labels) implements Condition {
+
+  public Refresh() {
+    this(Map.of());
+  }
 
   /**
    * Trades a refresh token for new tokens.
    */
   public static TokenSet tokens(Environment environment, String refreshToken) throws Exception {
-    return environment.iam().authentication.refreshSession(RefreshSessionRequest.newBuilder()
-        .setRefreshToken(refreshToken).build()).await(TIMEOUT);
+    return new Refresh().tokens(environment.iam(), refreshToken);
+  }
+
+  private TokenSet tokens(IamFixture iam, String refreshToken) throws Exception {
+    return iam.authentication.refreshSession(RefreshSessionRequest.newBuilder().setRefreshToken(refreshToken)
+        .putAllLabels(labels).build()).await(TIMEOUT);
   }
 
   /**
@@ -33,7 +43,7 @@ public record Refresh() implements Condition {
   @Override
   public void evaluate(Environment environment) throws Exception {
     String spent = environment.get(Value.REFRESH_TOKEN);
-    TokenSet tokens = tokens(environment, spent);
+    TokenSet tokens = tokens(environment.iam(), spent);
     environment.put(Value.SPENT_REFRESH_TOKEN, spent);
     keep(environment, tokens);
   }

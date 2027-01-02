@@ -22,6 +22,8 @@ public final class SessionPlan implements Plan {
         SecretBorrowing::new, TokenSyntax::new, SessionIdleLifetime::new, SessionIdleExtension::new, SessionLifetime::new,
         SessionEnd::new, AccountDeletion::new, AccountStorageFailure::new, SessionRead::new, ForeignSessionEnd::new,
         SessionPurge::new, SessionRefresh::new, RefreshReuse::new,
-        RefreshOfEndedSession::new, AccessTokenClaims::new, AccessTokenForgery::new);
+        RefreshOfEndedSession::new, AccessTokenClaims::new, AccessTokenForgery::new, SessionLabels::new,
+        SessionTimes::new, SessionList::new, SessionExtension::new, EndedSessionRead::new, IdleSessionRead::new,
+        SessionExpiryPurge::new);
   }
 }

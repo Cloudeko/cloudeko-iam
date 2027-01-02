@@ -35,10 +35,14 @@ public enum Requirement {
   ACCESS_TOKEN_CLAIMS("An access token is a JWT of the access token key, for its subject and session, for five minutes."),
   SESSION_LIFETIME("A session ends at its lifetime, however often it is used."),
   SESSION_STORAGE("A session whose account cannot be read fails as an internal error, not as signed out."),
-  SESSION_READ("A session is read by its account only."),
+  SESSION_READ("A session is read by its account only, until it ends."),
+  SESSION_LIST("An account lists its sessions that have not ended, and nobody else does."),
+  SESSION_LABELS("A sign-in and a refresh set labels of a session, and keep those that they do not name."),
+  SESSION_TIMES("A session gives the times of its sign-in, its last refresh and its idle expiry."),
+  SESSION_EXTEND("Its account extends a session without a refresh token, until the session ends."),
   SESSION_END("An ended session, or one of a deleted account, does not authenticate or refresh."),
   SESSION_OWNER("Only its account ends a session."),
-  PURGE_SESSION("A purge deletes ended sessions."),
+  PURGE_SESSION("A purge deletes the sessions that ended or expired."),
 
   // Exchanges
   EXCHANGE_DEFINITION("An exchange is of a declared definition."),
@@ -153,7 +157,7 @@ public enum Requirement {
   HANDLER_EXCHANGE_FAILURE("Interceptors of failures hear of each wrong answer, which fails all the same."),
   HANDLER_CODE("An interceptor that cannot send a code stops the exchange."),
   HANDLER_ACCOUNT("The handlers of accounts hear of each account created and deleted."),
-  HANDLER_SESSION("The handlers of sessions hear of each session issued and ended."),
+  HANDLER_SESSION("The handlers of sessions hear of each session issued, ended, and purged after its expiry."),
   HANDLER_THROW("A handler that throws changes nothing of what happened."),
 
   // Accounts and their factors

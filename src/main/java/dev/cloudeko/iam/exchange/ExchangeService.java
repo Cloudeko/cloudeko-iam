@@ -159,7 +159,7 @@ public final class ExchangeService {
    */
   private Future<Exchange> verify(ExchangeRecord exchange, Tables.Exchange before, Verifier<?> verifier,
       ContinueExchangeRequest request) {
-    exchange.take(request.getRequestId());
+    exchange.take(request.getRequestId(), request.getSessionLabelsMap());
     return verifier.accept(exchange, request.getAnswer()).compose(gain -> {
       if (gain.isEmpty()) {
         return fail(exchange, new IamException(GrpcStatus.PERMISSION_DENIED, "The answer is not right."));
