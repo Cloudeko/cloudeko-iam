@@ -9,9 +9,11 @@ import dev.cloudeko.iam.conformance.condition.AnswerPassword;
 import dev.cloudeko.iam.conformance.condition.ExpectPasswordExpiry;
 import dev.cloudeko.iam.conformance.condition.ExpectStatus;
 import dev.cloudeko.iam.conformance.condition.ExpirePassword;
+import dev.cloudeko.iam.conformance.condition.MovePasswordExpiry;
 import dev.cloudeko.iam.conformance.condition.SignIn;
 import dev.cloudeko.iam.conformance.condition.StartExchange;
 import io.vertx.grpc.common.GrpcStatus;
+import java.time.Duration;
 
 @Summary("An expired password is not its own replacement, and one that has not expired is.")
 final class PasswordExpiryRepetition extends AccountModule {
@@ -22,6 +24,7 @@ final class PasswordExpiryRepetition extends AccountModule {
     call(new StartExchange(ANNE, "enrol-password", ""));
     callAndContinueOnFailure(new AnswerPassword(PASSWORD), Requirement.PASSWORD_EXPIRY);
     call(new ExpirePassword(ANNE, "accounts/anne"));
+    call(new MovePasswordExpiry("accounts/anne", Duration.ofMinutes(-1)));
     call(new StartExchange(ANNE, "enrol-password", ""));
     callAndContinueOnFailure(new ExpectStatus(GrpcStatus.INVALID_ARGUMENT, new AnswerPassword(PASSWORD)),
         Requirement.PASSWORD_EXPIRY);
